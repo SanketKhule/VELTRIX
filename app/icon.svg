@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="tile" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1d2421"/>
+      <stop offset="0.52" stop-color="#101412"/>
+      <stop offset="1" stop-color="#080b0a"/>
+    </linearGradient>
+    <linearGradient id="pear" x1="9" y1="8" x2="33" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#efffc5"/>
+      <stop offset="0.42" stop-color="#d7fa82"/>
+      <stop offset="1" stop-color="#8faf42"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="31" y1="8" x2="51" y2="55" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.22" stop-color="#89958f"/>
+      <stop offset="0.48" stop-color="#eef2ef"/>
+      <stop offset="0.76" stop-color="#66716c"/>
+      <stop offset="1" stop-color="#cbd3cf"/>
+    </linearGradient>
+    <linearGradient id="spine" x1="26" y1="8" x2="39" y2="31" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#d7fa82"/>
+      <stop offset="1" stop-color="#314132"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="17" fill="url(#tile)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="16.25" fill="none" stroke="#f4f3eb" stroke-opacity="0.2" stroke-width="1.5"/>
+  <path d="M7 9h14l11.2 28.2L25.2 55Z" fill="url(#pear)"/>
+  <path d="M43 9h14L37.2 55h-12l7-17.8Z" fill="url(#metal)"/>
+  <path d="M27 9h14l-7.7 20-5.5-12Z" fill="url(#spine)"/>
+  <path d="M43 9h14L37.2 55h-12" fill="none" stroke="#ffffff" stroke-opacity="0.38" stroke-width="0.8"/>
+</svg>

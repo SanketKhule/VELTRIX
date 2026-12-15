@@ -1,0 +1,497 @@
+// VELTRIX — Prisma schema
+// PostgreSQL + Prisma ORM
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL_SENT
+  NEGOTIATING
+  ACCEPTED
+  REJECTED
+  COMPLETED
+  CLOSED
+}
+
+enum FeedbackStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum EmailType {
+  CLIENT_ACKNOWLEDGEMENT
+  ADMIN_NOTIFICATION
+  CLIENT_REMINDER_1
+  CLIENT_REMINDER_2
+  CLIENT_REMINDER_3
+  ADMIN_PENDING_REMINDER
+}
+
+enum EmailDeliveryStatus {
+  PENDING
+  SCHEDULED
+  SENT
+  DELIVERED
+  FAILED
+  CANCELLED
+  SKIPPED
+}
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum EngagementStatus {
+  DISCOVERY
+  IN_PROGRESS
+  REVIEW
+  DELIVERED
+  COMPLETED
+  ON_HOLD
+  CANCELLED
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+  BLOCKED
+}
+
+enum PaymentDirection {
+  INCOME
+  EXPENSE
+}
+
+enum PaymentStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum DocumentKind {
+  QUOTATION
+  INVOICE
+  CONTRACT
+}
+
+enum FeedbackRequestStatus {
+  SCHEDULED
+  SENT
+  COMPLETED
+  CANCELLED
+}
+
+enum MessageChannel {
+  EMAIL
+  WHATSAPP
+}
+
+
+model User {
+  id                  String               @id @default(cuid())
+  name                String
+  email               String               @unique
+  passwordHash        String
+  role                Role                 @default(ADMIN)
+  sessionVersion      Int                  @default(0)
+  totpSecret          String?
+  totpEnabledAt       DateTime?
+  recoveryCodeHashes  String[]             @default([])
+  passwordChangedAt   DateTime?
+  lastLoginAt         DateTime?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  passwordResetTokens PasswordResetToken[]
+  feedbackReviews     Feedback[]            @relation("FeedbackReviewer")
+  verifiedPayments    Payment[]             @relation("PaymentVerifier")
+
+  @@index([email])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  type       String
+  severity   String   @default("INFO")
+  actorId    String?
+  actorEmail String?
+  ip         String?
+  userAgent  String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([type])
+  @@index([severity])
+}
+
+model Lead {
+  id          String    @id @default(cuid())
+  name        String
+  email       String
+  phone       String?
+  company     String?
+  service     String?
+  budget      String?
+  deadline    String?
+  message     String
+  status      LeadStatus @default(NEW)
+  source      String    @default("website")
+  notes       String?
+  locale      String?
+  emailConsentAt      DateTime?
+  remindersPaused     Boolean   @default(false)
+  remindersOptedOutAt DateTime?
+  estimateId  String?   @unique
+  estimate    Estimate? @relation(fields: [estimateId], references: [id], onDelete: SetNull)
+  emailEvents EmailEvent[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([email])
+  @@index([status, remindersPaused, remindersOptedOutAt])
+}
+
+model Feedback {
+  id           String         @id @default(cuid())
+  name         String
+  email        String
+  company      String?
+  project      String
+  rating       Int
+  message      String
+  status       FeedbackStatus @default(PENDING)
+  featured     Boolean        @default(false)
+  reviewedAt   DateTime?
+  reviewedById String?
+  reviewedBy   User?          @relation("FeedbackReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([status, createdAt])
+  @@index([status, featured, createdAt])
+  @@index([rating, status])
+  @@index([email])
+}
+
+model EmailEvent {
+  id              String              @id @default(cuid())
+  leadId          String
+  lead            Lead                @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  type            EmailType
+  recipient       String
+  subject         String
+  status          EmailDeliveryStatus @default(PENDING)
+  scheduledFor    DateTime
+  nextAttemptAt   DateTime?
+  lastAttemptAt   DateTime?
+  sentAt          DateTime?
+  deliveredAt     DateTime?
+  failedAt        DateTime?
+  cancelledAt     DateTime?
+  skippedAt       DateTime?
+  attemptCount    Int                 @default(0)
+  providerEmailId String?             @unique
+  qstashMessageId String?             @unique
+  lastError       String?
+  metadata        Json?
+  attempts        EmailDeliveryAttempt[]
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@unique([leadId, type])
+  @@index([status, scheduledFor])
+  @@index([status, nextAttemptAt])
+  @@index([leadId, createdAt])
+}
+
+model EmailDeliveryAttempt {
+  id              String              @id @default(cuid())
+  emailEventId    String
+  emailEvent      EmailEvent          @relation(fields: [emailEventId], references: [id], onDelete: Cascade)
+  attemptNumber   Int
+  status          EmailDeliveryStatus
+  providerEmailId String?
+  errorMessage    String?
+  createdAt       DateTime            @default(now())
+
+  @@unique([emailEventId, attemptNumber])
+  @@index([emailEventId, createdAt])
+}
+
+model Estimate {
+  id          String   @id @default(cuid())
+  projectType String
+  pages       Int
+  currency    String
+  subtotal    Int
+  totalMin    Int
+  totalMax    Int
+  breakdown   Json
+  contact     Json?
+  createdAt   DateTime @default(now())
+  lead        Lead?
+
+  @@index([createdAt])
+}
+
+model Project {
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  title        String
+  category     String
+  summary      String
+  overview     String
+  problem      String
+  solution     String
+  features     String[]
+  technologies String[]
+  process      Json
+  liveUrl      String?
+  githubUrl    String?
+  year         Int
+  featured     Boolean       @default(false)
+  isConcept    Boolean       @default(true)
+  accent       String        @default("indigo")
+  status       PublishStatus @default(PUBLISHED)
+  sortOrder    Int           @default(0)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([category])
+  @@index([featured])
+  @@index([status, sortOrder])
+}
+
+model Service {
+  id            String        @id @default(cuid())
+  slug          String        @unique
+  title         String
+  tagline       String
+  description   String
+  icon          String        @default("code")
+  benefits      String[]
+  deliverables  String[]
+  technologies  String[]
+  process       Json
+  startingPrice Int
+  priceNote     String?
+  published     Boolean       @default(true)
+  sortOrder     Int           @default(0)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([published, sortOrder])
+}
+
+model PricingPackage {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String
+  price       Int
+  currency    String   @default("INR")
+  timeline    String
+  features    String[]
+  highlighted Boolean  @default(false)
+  published   Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([published, sortOrder])
+}
+
+model WebsiteSettings {
+  id           String   @id @default("site")
+  siteName     String   @default("VELTRIX")
+  tagline      String   @default("Engineering the Extraordinary.")
+  contactEmail String?
+  whatsapp     String?
+  bookingUrl   String?
+  availability Boolean  @default(true)
+  socials      Json?
+  updatedAt    DateTime @updatedAt
+}
+
+model Client {
+  id           String            @id @default(cuid())
+  name         String
+  email        String
+  phone        String?
+  company      String?
+  currency     String            @default("INR")
+  notes        String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  engagements  Engagement[]
+  payments     Payment[]
+  documents    Document[]
+  feedbackRequests FeedbackRequest[]
+
+  @@index([email])
+  @@index([createdAt])
+}
+
+model Engagement {
+  id          String            @id @default(cuid())
+  clientId    String
+  client      Client            @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  status      EngagementStatus  @default(DISCOVERY)
+  budgetMinor Int?
+  currency    String            @default("INR")
+  startDate   DateTime?
+  dueDate     DateTime?
+  completedAt DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  tasks       Task[]
+  timeEntries TimeEntry[]
+  payments    Payment[]
+  documents   Document[]
+  feedbackRequests FeedbackRequest[]
+
+  @@index([clientId])
+  @@index([status, dueDate])
+}
+
+model Task {
+  id          String      @id @default(cuid())
+  engagementId String
+  engagement  Engagement  @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  status      TaskStatus  @default(TODO)
+  priority    Int         @default(0)
+  dueDate     DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  timeEntries TimeEntry[]
+
+  @@index([engagementId, status])
+  @@index([dueDate])
+}
+
+model TimeEntry {
+  id           String     @id @default(cuid())
+  engagementId String
+  engagement   Engagement @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  taskId       String?
+  task         Task?      @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  description  String?
+  startedAt    DateTime
+  endedAt      DateTime
+  durationMinutes Int
+  createdAt    DateTime   @default(now())
+
+  @@index([engagementId, startedAt])
+  @@index([taskId])
+}
+
+model Payment {
+  id            String           @id @default(cuid())
+  clientId      String
+  client        Client           @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  engagementId  String?
+  engagement    Engagement?      @relation(fields: [engagementId], references: [id], onDelete: SetNull)
+  direction     PaymentDirection @default(INCOME)
+  title         String
+  category      String?
+  amountMinor   Int
+  currency      String           @default("INR")
+  status        PaymentStatus    @default(PENDING)
+  method        String           @default("UPI")
+  reference     String?
+  upiId         String?
+  dueDate       DateTime?
+  paidAt        DateTime?
+  verifiedAt    DateTime?
+  verifiedById  String?
+  verifiedBy    User?            @relation("PaymentVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([clientId, createdAt])
+  @@index([status, dueDate])
+  @@index([direction, status])
+}
+
+model Document {
+  id           String       @id @default(cuid())
+  kind         DocumentKind
+  number       String
+  clientId     String
+  client       Client       @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  engagementId String?
+  engagement   Engagement?  @relation(fields: [engagementId], references: [id], onDelete: SetNull)
+  title        String
+  recipient    String
+  data         Json
+  issuedAt     DateTime     @default(now())
+  createdAt    DateTime     @default(now())
+
+  @@unique([kind, number])
+  @@index([clientId, createdAt])
+}
+
+model MessageTemplate {
+  id        String         @id @default(cuid())
+  key       String         @unique
+  name      String
+  channel   MessageChannel
+  subject   String?
+  body      String
+  updatedAt DateTime       @updatedAt
+}
+
+model FeedbackRequest {
+  id           String                @id @default(cuid())
+  clientId     String
+  client       Client                @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  engagementId String                @unique
+  engagement   Engagement            @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  email        String
+  tokenHash    String                @unique
+  status       FeedbackRequestStatus @default(SCHEDULED)
+  scheduledFor DateTime
+  sentAt       DateTime?
+  completedAt  DateTime?
+  qstashMessageId String?            @unique
+  createdAt    DateTime              @default(now())
+
+  @@index([status, scheduledFor])
+}
+
+
