@@ -79,37 +79,37 @@ export function StatCard({
 
 const statusStyles: Record<string, string> = {
   NEW: "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
-  CONTACTED:
-    "border-teal-500/30 bg-teal-500/10 text-teal-700 dark:text-teal-300",
-  QUALIFIED:
-    "border-lime-500/30 bg-lime-500/10 text-lime-700 dark:text-lime-300",
-  PROPOSAL_SENT:
-    "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
-  NEGOTIATING:
-    "border-orange-500/30 bg-orange-500/10 text-orange-700 dark:text-orange-300",
-  ACCEPTED:
-    "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-  REJECTED:
-    "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300",
-  COMPLETED:
-    "border-teal-500/30 bg-teal-500/10 text-teal-700 dark:text-teal-300",
+  CONTACTED: "border-teal-500/30 bg-teal-500/10 text-teal-700 dark:text-teal-300",
+  QUALIFIED: "border-lime-500/30 bg-lime-500/10 text-lime-700 dark:text-lime-300",
+  PROPOSAL_SENT: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  NEGOTIATING: "border-orange-500/30 bg-orange-500/10 text-orange-700 dark:text-orange-300",
+  ACCEPTED: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  REJECTED: "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300",
+  COMPLETED: "border-teal-500/30 bg-teal-500/10 text-teal-700 dark:text-teal-300",
   CLOSED: "border-slate-500/30 bg-slate-500/10 text-slate-700 dark:text-slate-300",
   PENDING: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
-  APPROVED:
-    "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  APPROVED: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
   FAILED: "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300",
   SENT: "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
-  DELIVERED:
-    "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-  SCHEDULED:
-    "border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300",
-  CANCELLED:
-    "border-slate-500/30 bg-slate-500/10 text-slate-700 dark:text-slate-300",
-  SKIPPED:
-    "border-slate-500/30 bg-slate-500/10 text-slate-700 dark:text-slate-300",
-  PUBLISHED:
-    "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  DELIVERED: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  SCHEDULED: "border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300",
+  CANCELLED: "border-slate-500/30 bg-slate-500/10 text-slate-700 dark:text-slate-300",
+  SKIPPED: "border-slate-500/30 bg-slate-500/10 text-slate-700 dark:text-slate-300",
+  PUBLISHED: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
   DRAFT: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  DISCOVERY: "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
+  IN_PROGRESS: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  REVIEW: "border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300",
+  ON_HOLD: "border-slate-500/30 bg-slate-500/10 text-slate-700 dark:text-slate-300",
+  TODO: "border-slate-500/30 bg-slate-500/10 text-slate-700 dark:text-slate-300",
+  DONE: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  BLOCKED: "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300",
+  VERIFIED: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  INCOME: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  EXPENSE: "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300",
+  QUOTATION: "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
+  INVOICE: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  CONTRACT: "border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300",
 };
 
 export function StatusBadge({ status }: { status: string }) {

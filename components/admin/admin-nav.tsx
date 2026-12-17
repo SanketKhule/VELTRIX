@@ -1,28 +1,45 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BriefcaseBusiness,
   Calculator,
+  Clock3,
+  FileText,
   FolderKanban,
+  HandCoins,
+  HelpCircle,
   LayoutDashboard,
   MessageSquareText,
+  ReceiptIndianRupee,
+  ScrollText,
   Settings,
   ShieldCheck,
   Users,
   Wallet,
+  ListChecks,
+  UserRound,
+  FileSpreadsheet,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const items = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/admin/leads", label: "Leads", icon: Users },
+  { href: "/admin/clients", label: "Clients", icon: UserRound },
+  { href: "/admin/engagements", label: "Projects", icon: FolderKanban },
+  { href: "/admin/tasks", label: "Tasks", icon: ListChecks },
+  { href: "/admin/time", label: "Time Tracker", icon: Clock3 },
+  { href: "/admin/documents", label: "Documents", icon: FileText },
+  { href: "/admin/payments", label: "Payments", icon: HandCoins },
+  { href: "/admin/reports", label: "Reports", icon: FileSpreadsheet },
   { href: "/admin/feedback", label: "Feedback", icon: MessageSquareText },
   { href: "/admin/estimates", label: "Estimates", icon: Calculator },
-  { href: "/admin/projects", label: "Projects", icon: FolderKanban },
-  { href: "/admin/services", label: "Services", icon: BriefcaseBusiness },
+  { href: "/admin/projects", label: "Portfolio", icon: BriefcaseBusiness },
+  { href: "/admin/services", label: "Services", icon: ScrollText },
   { href: "/admin/pricing", label: "Pricing", icon: Wallet },
+  { href: "/admin/help", label: "Help Center", icon: HelpCircle },
   { href: "/admin/settings", label: "Settings", icon: Settings },
   { href: "/admin/security", label: "Security", icon: ShieldCheck },
 ];
@@ -63,3 +80,4 @@ export function AdminNav() {
     </nav>
   );
 }
+
