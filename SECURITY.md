@@ -1,4 +1,4 @@
-# VELTRIX Security
+﻿# VELTRIX Security
 
 This document records the security controls implemented in this repository,
 the findings from the hardening pass, deployment requirements, and operating
@@ -41,12 +41,12 @@ Trust boundaries:
   (20 attempts / 15 minutes). A broader IP cap (30 attempts / 15 minutes) limits
   malformed login floods.
 - Successful sign-in clears the failure counters for that account and IP.
-- TOTP two-factor authentication (`otpauth`, SHA-1 / 6 digits / 30 s window ±1)
+- TOTP two-factor authentication (`otpauth`, SHA-1 / 6 digits / 30 s window Â±1)
   with single-use recovery codes. Recovery codes are stored only as SHA-256
   hashes. The TOTP secret is encrypted at rest with AES-256-GCM using a key
   derived from `AUTH_SECRET`.
 - JWT sessions expire after 8 hours; the signing secret is `AUTH_SECRET`.
-- Password policy: 12–200 characters, blocklists for common passwords,
+- Password policy: 12â€“200 characters, blocklists for common passwords,
   sequences, repeated characters, and name/email reuse (case/punctuation
   normalised).
 - Password reset: 32-byte single-use tokens stored only as SHA-256 hashes,
@@ -129,22 +129,22 @@ Severity reflects exploitability and impact in the pre-hardening state.
 
 | ID | Severity | Finding | Status |
 |----|----------|---------|--------|
-| H-01 | High | Admin access relied on a single password; no MFA, no recovery code path. | Fixed — TOTP + hashed recovery codes + reauth. |
-| H-02 | High | Password changes or suspected compromise could not revoke issued JWTs. | Fixed — DB-backed `sessionVersion` checked on every admin request. |
-| H-03 | High | No password reset flow; password loss required manual database changes. | Fixed — hashed single-use tokens, email delivery, throttling. |
-| H-04 | High | Authentication and public endpoints had no reliable distributed rate limiting. | Fixed — Upstash REST limiter with per-IP/account windows; memory fallback. |
-| H-05 | High | No bot mitigation beyond honeypot/timing; forms could be scripted at scale. | Mitigated — honeypot, minimum completion time, origin checks, and rate limits. |
-| H-06 | High | Transitive `effect` dependency vulnerable to ReDoS (GHSA-7589-6fvf-x4pw). | Fixed — npm override to 3.22.6; audit clean. |
-| M-01 | Medium | No audit trail for authentication or administrative changes. | Fixed — `AuditLog` + `/admin/security` viewer. |
-| M-02 | Medium | Missing CSP and several hardening headers. | Fixed — enforced baseline CSP and headers. |
-| M-03 | Medium | Destructive admin actions had only a client-side confirm. | Fixed — recent reauthentication required. |
-| M-04 | Medium | Login revealed account existence through timing and error differences. | Fixed — dummy bcrypt compare and identical failure response. |
-| M-05 | Medium | Public APIs accepted arbitrary content types and unbounded bodies. | Fixed — JSON-only, 32 KiB cap, origin check. |
-| M-06 | Medium | No duplicate-submission control; repeat posts created duplicate leads and emails. | Fixed — 10-minute duplicate window. |
-| M-07 | Medium | Password reset emails could leak tokens via a forged Host header if the URL were derived from the request. | Fixed — links derive from configured `NEXT_PUBLIC_SITE_URL` / Vercel production URL only; missing configuration disables delivery. |
-| M-08 | Medium | Admin and API responses lacked explicit no-store policy. | Fixed — headers plus no-store JSON helpers. |
-| L-01 | Low | Missing environment validation could start production with weak/missing secrets. | Fixed — `assertRuntimeEnv()`. |
-| L-02 | Low | Event metadata could accidentally retain passwords/tokens. | Fixed — key-based redaction and length limits. |
+| H-01 | High | Admin access relied on a single password; no MFA, no recovery code path. | Fixed â€” TOTP + hashed recovery codes + reauth. |
+| H-02 | High | Password changes or suspected compromise could not revoke issued JWTs. | Fixed â€” DB-backed `sessionVersion` checked on every admin request. |
+| H-03 | High | No password reset flow; password loss required manual database changes. | Fixed â€” hashed single-use tokens, email delivery, throttling. |
+| H-04 | High | Authentication and public endpoints had no reliable distributed rate limiting. | Fixed â€” Upstash REST limiter with per-IP/account windows; memory fallback. |
+| H-05 | High | No bot mitigation beyond honeypot/timing; forms could be scripted at scale. | Mitigated â€” honeypot, minimum completion time, origin checks, and rate limits. |
+| H-06 | High | Transitive `effect` dependency vulnerable to ReDoS (GHSA-7589-6fvf-x4pw). | Fixed â€” npm override to 3.22.6; audit clean. |
+| M-01 | Medium | No audit trail for authentication or administrative changes. | Fixed â€” `AuditLog` + `/admin/security` viewer. |
+| M-02 | Medium | Missing CSP and several hardening headers. | Fixed â€” enforced baseline CSP and headers. |
+| M-03 | Medium | Destructive admin actions had only a client-side confirm. | Fixed â€” recent reauthentication required. |
+| M-04 | Medium | Login revealed account existence through timing and error differences. | Fixed â€” dummy bcrypt compare and identical failure response. |
+| M-05 | Medium | Public APIs accepted arbitrary content types and unbounded bodies. | Fixed â€” JSON-only, 32 KiB cap, origin check. |
+| M-06 | Medium | No duplicate-submission control; repeat posts created duplicate leads and emails. | Fixed â€” 10-minute duplicate window. |
+| M-07 | Medium | Password reset emails could leak tokens via a forged Host header if the URL were derived from the request. | Fixed - links derive from configured `NEXT_PUBLIC_SITE_URL` / deployment URL only; missing configuration disables delivery. |
+| M-08 | Medium | Admin and API responses lacked explicit no-store policy. | Fixed â€” headers plus no-store JSON helpers. |
+| L-01 | Low | Missing environment validation could start production with weak/missing secrets. | Fixed â€” `assertRuntimeEnv()`. |
+| L-02 | Low | Event metadata could accidentally retain passwords/tokens. | Fixed â€” key-based redaction and length limits. |
 | R-01 | Residual | CSP uses `script-src 'unsafe-inline'` because the app relies on static/PPR rendering and has no nonce pipeline. | Accepted and documented; strict-dynamic nonces require abandoning static rendering or a larger refactor. |
 | R-02 | Residual | Rate limiting falls back to per-instance memory if Upstash is absent or unreachable. | Accepted; production checklist requires Upstash. Fallback is fail-open for availability. |
 | R-04 | Residual | Admin dashboard renders a shell using the JWT if the database is unreachable (all data and actions fail). | Accepted for availability; documented trade-off. |
@@ -165,7 +165,7 @@ Complete every item before exposing the admin dashboard to the internet.
   (`sslmode=verify-full` recommended).
 - [ ] `AUTH_SECRET` is at least 32 random characters (`openssl rand -base64 48`).
 - [ ] `NEXT_PUBLIC_SITE_URL` is the canonical HTTPS origin (required for reset
-  links; otherwise Vercel's production URL is used).
+  links; otherwise the platform deployment URL is used when available).
 - [ ] `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_NOTIFICATION_EMAIL` configured and
   domain verified in Resend.
 - [ ] `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` configured (both).
@@ -189,7 +189,7 @@ Complete every item before exposing the admin dashboard to the internet.
 - [ ] Confirm reauthentication unlocks deletes and "sign out all devices".
 - [ ] At the edge/proxy, overwrite client-supplied forwarding headers
   (`X-Forwarded-For`, `X-Real-IP`) rather than appending to them; otherwise
-  per-IP limits can be spoofed. Vercel's trusted forwarding header takes
+  per-IP limits can be spoofed. Trusted forwarding headers take
   precedence here.
 - [ ] Enforce the canonical host at the edge; `trustHost` is enabled for
   platform compatibility.
@@ -285,13 +285,13 @@ redacts secret-like keys, but code must not log raw payloads either.
 
 ## 8. Verification Performed
 
-- `npm run typecheck` — pass.
-- `npm run lint` — pass.
-- `npm run test` — 37 tests pass (pricing, validation, password policy, tokens,
+- `npm run typecheck` â€” pass.
+- `npm run lint` â€” pass.
+- `npm run test` â€” 37 tests pass (pricing, validation, password policy, tokens,
   TOTP, headers, rate limiting, API body/limits/origin).
-- `npm run build` — pass (Next.js 16.5.1, 53 routes).
-- `npm audit` — 0 vulnerabilities after the `effect` override.
-- `prisma migrate status` — "Database schema is up to date."
+- `npm run build` â€” pass (Next.js 16.5.1, 53 routes).
+- `npm audit` â€” 0 vulnerabilities after the `effect` override.
+- `prisma migrate status` â€” "Database schema is up to date."
 
 Manual verification is still required for deployment-specific behavior
 (real Upstash, Resend, HTTPS headers, email deliverability).
@@ -329,3 +329,6 @@ Local production smoke test (Next.js 16.5.1) additionally confirmed:
 Do not open a public issue for a suspected vulnerability. Contact the site owner
 through the private channel published on the contact page, include reproduction
 steps, and allow reasonable time for remediation before disclosure.
+
+
+

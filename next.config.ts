@@ -42,11 +42,11 @@ const nextConfig: NextConfig = {
       value: contentSecurityPolicy,
     });
 
-    // Never allow staging surfaces (Vercel preview deployments, local dev) to
-    // be indexed. Production responses are untouched.
-    if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") {
-      common.push({ key: "X-Robots-Tag", value: "noindex, nofollow" });
-    } else if (!isProduction) {
+    // Never allow staging surfaces (preview deployments, local dev) to be indexed.
+    const isNonProductionDeploy = process.env.CONTEXT
+      ? process.env.CONTEXT !== "production"
+      : !isProduction;
+    if (isNonProductionDeploy) {
       common.push({ key: "X-Robots-Tag", value: "noindex, nofollow" });
     }
 

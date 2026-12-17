@@ -1,4 +1,4 @@
-# VELTRIX — Technology Company Platform
+﻿# VELTRIX â€” Technology Company Platform
 
 A production-oriented company, work, and lead platform for **Veltrix Technologies**, founded by Sanket Khule. The site presents services, concept work, pricing, and an interactive project estimator, backed by a PostgreSQL database and a private VELTRIX command dashboard.
 
@@ -6,15 +6,15 @@ Built with Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tail
 
 ## Features
 
-- **Public site** — home, services (10 detail pages), concept projects (6 case studies), pricing, estimator, about, contact, privacy, and terms.
-- **Project estimator** — live INR/USD scoping tool with add-ons, delivery options, and a saved estimate that can be submitted as a qualified lead.
-- **Lead pipeline** — validated server endpoints, honeypot + timing checks, in-memory rate limiting, optional Resend email notifications, and a persisted estimate snapshot.
-- **Feedback moderation** — pending-by-default client reviews, admin approval/feature controls, and approved-only public display.
-- **Durable inquiry email flow** — branded acknowledgment/admin templates, idempotent reminder scheduling, delivery webhooks, retries, opt-out, and admin email history.
-- **Admin dashboard** — credential login, lead statuses and notes, estimate review, CRUD for projects, services, and pricing packages, and site settings (availability, contact channels, social links).
-- **Resilient content** — if the database is unavailable, public pages serve maintained static fallback content while admin actions surface a clear database warning.
-- **SEO & sharing** — metadata templates, JSON-LD for services/projects/FAQ, sitemap, robots rules, and a static Open Graph image.
-- **Accessibility & craft** — semantic landmarks, skip link, visible focus states, reduced-motion-friendly animation, dark/light theming, and responsive layouts.
+- **Public site** â€” home, services (10 detail pages), concept projects (6 case studies), pricing, estimator, about, contact, privacy, and terms.
+- **Project estimator** â€” live INR/USD scoping tool with add-ons, delivery options, and a saved estimate that can be submitted as a qualified lead.
+- **Lead pipeline** â€” validated server endpoints, honeypot + timing checks, in-memory rate limiting, optional Resend email notifications, and a persisted estimate snapshot.
+- **Feedback moderation** â€” pending-by-default client reviews, admin approval/feature controls, and approved-only public display.
+- **Durable inquiry email flow** â€” branded acknowledgment/admin templates, idempotent reminder scheduling, delivery webhooks, retries, opt-out, and admin email history.
+- **Admin dashboard** â€” credential login, lead statuses and notes, estimate review, CRUD for projects, services, and pricing packages, and site settings (availability, contact channels, social links).
+- **Resilient content** â€” if the database is unavailable, public pages serve maintained static fallback content while admin actions surface a clear database warning.
+- **SEO & sharing** â€” metadata templates, JSON-LD for services/projects/FAQ, sitemap, robots rules, and a static Open Graph image.
+- **Accessibility & craft** â€” semantic landmarks, skip link, visible focus states, reduced-motion-friendly animation, dark/light theming, and responsive layouts.
 
 All portfolio pieces are self-initiated **concept work** and are labelled as such. No client names, testimonials, or performance claims are invented.
 
@@ -63,13 +63,13 @@ Open `http://localhost:3000`. The dashboard is at `http://localhost:3000/admin/l
 | --- | --- | --- |
 | `DATABASE_URL` | Yes | PostgreSQL connection string used by Prisma and the app. |
 | `AUTH_SECRET` | Yes | Auth.js JWT/session signing secret. |
-| `AUTH_TRUST_HOST` | Production | Set to `true` behind a proxy/Vercel. |
+| `AUTH_TRUST_HOST` | Production | Set to `true` behind a trusted proxy/hosted platform. |
 | `NEXT_PUBLIC_SITE_URL` | Yes | Canonical site URL, no trailing slash. |
 | `SEED_ADMIN_*` | Seed only | Bootstrap admin name, email, and password. |
 | `RESEND_API_KEY` | Optional | Enables transactional email via Resend. |
 | `EMAIL_FROM` / `ADMIN_NOTIFICATION_EMAIL` | With Resend | Sender and notification recipient. |
 | `RESEND_WEBHOOK_SECRET` | For delivery tracking | Verifies Resend webhooks before marking email delivered. |
-| `CRON_SECRET` | For reminders | Protects the hourly Vercel Cron endpoint. |
+| `CRON_SECRET` | For reminders | Protects cron endpoints (Bearer token). |
 | `EMAIL_REMINDERS_ENABLED` | Optional | Set `false` to globally pause scheduled processing. |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Optional | Public email; hidden when blank. |
 | `NEXT_PUBLIC_CONTACT_PHONE` | Optional | Public phone; hidden when blank. |
@@ -129,7 +129,7 @@ prisma/
 1. Provision PostgreSQL (Neon, Supabase, RDS, etc.) and set all required environment variables in the host.
 2. Run `npm run db:deploy` against the production database.
 3. Run `npm run db:seed` once to create the admin user and baseline content (or manage content entirely from the dashboard after creating the admin).
-4. Deploy the app (for example on Vercel). Set `NEXT_PUBLIC_SITE_URL` to the final domain.
+4. Deploy the app (Netlify/VPS). Set `NEXT_PUBLIC_SITE_URL` to the final domain and schedule `/api/cron/*` with `CRON_SECRET`.
 5. Send a test inquiry and verify: dashboard lead appears, optional confirmation email arrives, estimator range matches the pricing tables, and `/sitemap.xml` / `/robots.txt` resolve.
 
 ## Security notes
@@ -143,3 +143,4 @@ prisma/
 ## Verification
 
 Before shipping: `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` must all pass. The build intentionally tolerates an unreachable database so the marketing site can deploy independently; verify admin and form flows against a real database as part of release QA.
+

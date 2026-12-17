@@ -21,8 +21,12 @@ function resolveSiteUrl(): string {
   if (explicit && !isLocalHost(explicit)) {
     return canonicaliseUrl(explicit);
   }
-  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
-    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  if (process.env.URL) {
+    return process.env.URL;
+  }
+
+  if (process.env.DEPLOY_PRIME_URL) {
+    return process.env.DEPLOY_PRIME_URL;
   }
   return canonicaliseUrl(explicit || "http://localhost:3000");
 }

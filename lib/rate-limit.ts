@@ -201,8 +201,9 @@ function normalizeIp(raw: string | null | undefined): string | null {
 
 export function clientIpFromHeaders(headers: Headers): string {
   const forwarded =
-    normalizeIp(headers.get("x-vercel-forwarded-for")) ??
+    normalizeIp(headers.get("x-nf-client-connection-ip")) ??
     normalizeIp(headers.get("x-real-ip")) ??
+    normalizeIp(headers.get("cf-connecting-ip")) ??
     normalizeIp(headers.get("x-forwarded-for"));
   return forwarded ?? "unknown";
 }
