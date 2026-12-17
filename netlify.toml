@@ -1,10 +1,9 @@
 [build]
   command = "npm run build"
-  publish = ".next"
 
 [build.environment]
   NODE_VERSION = "20"
 
-# Use Netlify's OpenNext-based Next.js runtime (handles SSR, middleware/proxy, ISR, images).
+# Netlify Next.js runtime (SSR/middleware/ISR). No custom publish dir.
 [[plugins]]
   package = "@netlify/plugin-nextjs"

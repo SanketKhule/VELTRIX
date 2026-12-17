@@ -1,4 +1,4 @@
-﻿"use server";
+﻿import "server-only";
 import PdfPrinter from "pdfmake";
 import type { TDocumentDefinitions } from "pdfmake/interfaces";
 

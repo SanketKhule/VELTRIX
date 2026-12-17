@@ -15,6 +15,7 @@ const contentSecurityPolicy = buildContentSecurityPolicy({
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  serverExternalPackages: ["exceljs", "pdfmake"],
   experimental: {
     agentFeedback: true,
     optimizePackageImports: ["lucide-react"],

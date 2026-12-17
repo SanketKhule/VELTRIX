@@ -3,7 +3,6 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import { renderBusinessDocumentPdf } from "@/lib/pdf-generator";
 
-export const runtime = "nodejs";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
@@ -37,3 +36,4 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     },
   });
 }
+

@@ -1,5 +1,3 @@
-"use server";
-
 export interface UPIQRData {
   payeeAddress: string; // UPI ID or VPA
   payeeName: string; // Recipient name
