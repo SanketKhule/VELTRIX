@@ -1,4 +1,5 @@
 import "server-only";
+import { formatMinor } from "@/lib/business/format";
 import { reminderOptOutUrl } from "@/lib/email-preferences";
 import { siteConfig, whatsappLink } from "@/lib/site";
 
@@ -94,6 +95,7 @@ function emailShell(options: {
   eyebrow: string;
   title: string;
   body: string;
+  footerNote?: string;
 }): string {
   const logoUrl = absoluteUrl("/icon-192.png");
   const contactLine = siteConfig.email
@@ -131,7 +133,7 @@ function emailShell(options: {
             <p style="margin:4px 0 0;color:${BRAND.muted};font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.7">VELTRIX &middot; ${escapeHtml(siteConfig.tagline)}<br>${contactLine}</p>
           </td></tr>
         </table>
-        <p style="margin:16px auto 0;max-width:600px;color:${BRAND.muted};font-family:Arial,Helvetica,sans-serif;font-size:10px;line-height:1.6;text-align:center">This transactional message relates to a project inquiry submitted to VELTRIX.</p>
+        <p style="margin:16px auto 0;max-width:600px;color:${BRAND.muted};font-family:Arial,Helvetica,sans-serif;font-size:10px;line-height:1.6;text-align:center">${escapeHtml(options.footerNote || "This transactional message relates to a project inquiry submitted to VELTRIX.")}</p>
       </td></tr>
     </table>
   </body>
@@ -282,6 +284,192 @@ export function renderInquiryEmail(type: InquiryEmailType, lead: InquiryForEmail
     case "CLIENT_REMINDER_3": return clientReminder(lead, type);
     case "ADMIN_PENDING_REMINDER": return adminPendingReminder(lead);
   }
+}
+
+export type PaymentReminderInput = {
+  clientName: string;
+  title: string;
+  amountMinor: number;
+  currency: string;
+  dueDate: Date | null;
+  daysUntilDue: number;
+  overdue: boolean;
+};
+
+export type FeedbackRequestInput = {
+  clientName: string;
+  projectTitle: string;
+  feedbackUrl: string;
+};
+
+export type MeetingConfirmationInput = {
+  name: string;
+  title: string;
+  startsAt: Date;
+  timeZone: string;
+  meetLink: string;
+  calendarLink: string | null;
+};
+
+export function paymentReminderSubject(overdue: boolean): string {
+  return overdue
+    ? "Payment Follow-up | VELTRIX"
+    : "Payment Reminder | VELTRIX";
+}
+
+export function feedbackRequestSubject(): string {
+  return "How was your experience with VELTRIX?";
+}
+
+export function renderPaymentReminderEmail(
+  input: PaymentReminderInput,
+): RenderedEmail {
+  const overdue = input.overdue;
+  const rows: Array<[string, string]> = [
+    ["Payment", input.title],
+    ["Amount", formatMinor(input.amountMinor, input.currency)],
+    [
+      "Due date",
+      input.dueDate ? formatSubmissionDate(input.dueDate) : "Not specified",
+    ],
+    [
+      "Status",
+      overdue
+        ? `${Math.abs(input.daysUntilDue)} day${Math.abs(input.daysUntilDue) === 1 ? "" : "s"} past due`
+        : input.daysUntilDue === 0
+          ? "Due today"
+          : `Due in ${input.daysUntilDue} day${input.daysUntilDue === 1 ? "" : "s"}`,
+    ],
+  ];
+  const whatsapp = whatsappLink(
+    `Hello VELTRIX! I have a question about the payment for "${input.title}".`,
+  );
+  const body = [
+    paragraph(`Dear ${escapeHtml(firstName(input.clientName))},`, true),
+    paragraph(
+      overdue
+        ? "This is a friendly follow-up about a payment that appears to be overdue. If it has already been made, please ignore this message or reply with the reference so we can reconcile it."
+        : "A quick reminder about an upcoming payment for your VELTRIX project. If you have already arranged it, no action is needed.",
+    ),
+    `<div style="margin:24px 0;padding:18px 20px;border:1px solid ${BRAND.border};border-radius:16px;background:#fafaf7"><div style="margin-bottom:8px;color:${BRAND.ink};font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase">Payment details</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${detailRows(rows)}</table></div>`,
+    paragraph(
+      "If anything looks incorrect, or you need payment details again, simply reply to this email. We are happy to help.",
+    ),
+    `<div style="margin-top:24px">${button("Visit Our Website", siteConfig.url)}${whatsapp ? button("Contact on WhatsApp", whatsapp, true) : ""}</div>`,
+  ].join("");
+  return {
+    subject: paymentReminderSubject(overdue),
+    html: emailShell({
+      preheader: overdue
+        ? "A VELTRIX payment appears to be overdue."
+        : "An upcoming VELTRIX payment reminder.",
+      eyebrow: overdue ? "Payment follow-up" : "Payment reminder",
+      title: overdue ? "A payment appears overdue" : "Upcoming payment reminder",
+      body,
+      footerNote: "This transactional message relates to a VELTRIX payment record.",
+    }),
+    text: [
+      `Dear ${firstName(input.clientName)},`,
+      "",
+      overdue
+        ? "This is a friendly follow-up about a payment that appears to be overdue. If it has already been made, please reply with the reference."
+        : "A quick reminder about an upcoming payment for your VELTRIX project.",
+      "",
+      "Payment details:",
+      ...rows.map(([label, value]) => `${label}: ${value}`),
+      "",
+      "Reply to this email if anything looks incorrect.",
+      `Visit Our Website: ${siteConfig.url}`,
+      ...(whatsapp ? [`Contact on WhatsApp: ${whatsapp}`] : []),
+    ].join("\n"),
+    replyTo: siteConfig.email || undefined,
+  };
+}
+
+export function renderFeedbackRequestEmail(
+  input: FeedbackRequestInput,
+): RenderedEmail {
+  const body = [
+    paragraph(`Dear ${escapeHtml(firstName(input.clientName))},`, true),
+    paragraph(
+      `Thank you for working with VELTRIX on ${escapeHtml(input.projectTitle)}. We would value a short, honest account of your experience.`,
+    ),
+    paragraph(
+      "Your feedback helps us improve how we plan, build, and communicate. It also helps other companies decide whether we are the right fit. You can choose whether approved feedback is displayed publicly; your email address stays private.",
+    ),
+    `<div style="margin:24px 0">${button("Share Your Feedback", input.feedbackUrl)}</div>`,
+    paragraph(
+      "The link opens a short form and takes about a minute. If the button does not work, copy this address into your browser:",
+    ),
+    `<p style="margin:0 0 16px;color:${BRAND.muted};font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.7;word-break:break-all">${escapeHtml(input.feedbackUrl)}</p>`,
+    paragraph("Thank you for your time and trust."),
+  ].join("");
+  return {
+    subject: feedbackRequestSubject(),
+    html: emailShell({
+      preheader: "Share your experience working with VELTRIX.",
+      eyebrow: "Feedback request",
+      title: "How was your experience?",
+      body,
+      footerNote: "This transactional message is a private feedback invitation from VELTRIX.",
+    }),
+    text: [
+      `Dear ${firstName(input.clientName)},`,
+      "",
+      `Thank you for working with VELTRIX on ${input.projectTitle}. We would value a short, honest account of your experience.`,
+      "",
+      "Your feedback helps us improve how we plan, build, and communicate. You can choose whether approved feedback is displayed publicly; your email address stays private.",
+      "",
+      `Share Your Feedback: ${input.feedbackUrl}`,
+      "",
+      "Thank you for your time and trust.",
+    ].join("\n"),
+    replyTo: siteConfig.email || undefined,
+  };
+}
+
+export function renderMeetingConfirmationEmail(
+  input: MeetingConfirmationInput,
+): RenderedEmail {
+  const when = new Intl.DateTimeFormat("en-IN", {
+    dateStyle: "full",
+    timeStyle: "short",
+    timeZone: input.timeZone,
+  }).format(input.startsAt);
+  const rows: Array<[string, string]> = [
+    ["Topic", input.title],
+    ["When", `${when} (${input.timeZone})`],
+    ["Duration", "30 minutes"],
+  ];
+  const body = [
+    paragraph(`Dear ${escapeHtml(firstName(input.name))},`, true),
+    paragraph("Your consultation with VELTRIX is confirmed. A calendar invitation has been sent with the same details."),
+    `<div style="margin:24px 0;padding:18px 20px;border:1px solid ${BRAND.border};border-radius:16px;background:#fafaf7"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${detailRows(rows)}</table></div>`,
+    `<div style="margin-top:24px">${button("Join Google Meet", input.meetLink)}${input.calendarLink ? button("Open Calendar Event", input.calendarLink, true) : ""}</div>`,
+    paragraph("If you need to reschedule, reply to this email as soon as possible."),
+  ].join("");
+  return {
+    subject: "Your VELTRIX consultation is confirmed",
+    html: emailShell({
+      preheader: "Your VELTRIX consultation details and Google Meet link.",
+      eyebrow: "Meeting confirmed",
+      title: "Your consultation is confirmed",
+      body,
+      footerNote: "This transactional message relates to a VELTRIX meeting booking.",
+    }),
+    text: [
+      `Dear ${firstName(input.name)},`,
+      "",
+      "Your consultation with VELTRIX is confirmed.",
+      ...rows.map(([label, value]) => `${label}: ${value}`),
+      "",
+      `Join Google Meet: ${input.meetLink}`,
+      ...(input.calendarLink ? [`Open Calendar Event: ${input.calendarLink}`] : []),
+      "",
+      "If you need to reschedule, reply to this email.",
+    ].join("\n"),
+    replyTo: siteConfig.email || undefined,
+  };
 }
 
 export function renderPasswordResetEmail(options: { email: string; resetUrl: string; name?: string | null }): RenderedEmail {

@@ -37,6 +37,19 @@ export const feedbackRequestSchema = z.object({
   consent: z.literal(true, { error: "Please consent to review and publication of your feedback" }),
   website: z.string().max(0, "Spam detected").optional().default(""),
   startedAt: z.number().int().positive().optional(),
+  requestId: z.string().trim().max(64).optional().transform((v) => (v ? v : undefined)),
+  requestToken: z.string().trim().max(256).optional().transform((v) => (v ? v : undefined)),
+});
+
+export const meetingRequestSchema = z.object({
+  name: z.string().trim().min(2, "Please enter your full name").max(80),
+  email: z.string().trim().toLowerCase().email("Enter a valid email address").max(160),
+  title: z.string().trim().min(2, "Enter a meeting topic").max(140),
+  details: z.string().trim().max(1000).optional().transform((v) => (v ? v : undefined)),
+  date: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Select a date"),
+  time: z.string().trim().regex(/^(0[9]|1[0-7]):(00|30)$/, "Choose a 30-minute slot between 09:00 and 18:00 IST"),
+  website: z.string().max(0, "Spam detected").optional().default(""),
+  startedAt: z.number().int().positive().optional(),
 });
 
 export const loginSchema = z.object({
@@ -177,6 +190,7 @@ export const documentFormSchema = z.object({
 
 export const qstashEmailJobSchema = z.object({ kind: z.literal("email"), eventId: z.string().trim().min(1).max(64) });
 export const qstashFeedbackJobSchema = z.object({ kind: z.literal("feedback-request"), requestId: z.string().trim().min(1).max(64) });
+export const qstashPaymentReminderJobSchema = z.object({ kind: z.literal("payment-reminder"), reminderId: z.string().trim().min(1).max(64) });
 export const qstashSummaryJobSchema = z.object({ kind: z.literal("daily-summary") });
 
 export function slugify(input: string): string {

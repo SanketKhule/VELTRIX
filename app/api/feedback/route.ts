@@ -7,6 +7,10 @@ import {
   noStoreJson,
   readJsonBody,
 } from "@/lib/security/api";
+import {
+  markFeedbackRequestCompleted,
+  verifyFeedbackRequestToken,
+} from "@/lib/feedback-requests";
 import { feedbackRequestSchema } from "@/lib/validation";
 import { notifyNewFeedback } from "@/lib/telegram";
 
@@ -71,6 +75,19 @@ export async function POST(request: Request) {
   }
 
   const data = parsed.data;
+  if (data.requestToken || data.requestId) {
+    if (!data.requestId || !data.requestToken) {
+      return noStoreJson({ error: "Invalid feedback invitation." }, { status: 400 });
+    }
+    const validRequest = await verifyFeedbackRequestToken(
+      data.requestId,
+      data.requestToken,
+    );
+    if (!validRequest) {
+      return noStoreJson({ error: "This feedback link is invalid or has expired." }, { status: 400 });
+    }
+  }
+
   let created: { id: string } | null = null;
   try {
     const duplicate = await prisma.feedback.findFirst({
@@ -101,6 +118,14 @@ export async function POST(request: Request) {
       { error: "Feedback could not be saved right now. Please try again later." },
       { status: 503 },
     );
+  }
+
+  if (data.requestId) {
+    try {
+      await markFeedbackRequestCompleted(data.requestId);
+    } catch (error) {
+      console.error("[feedback] Could not complete feedback request.", error);
+    }
   }
 
   if (created) {

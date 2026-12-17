@@ -11,10 +11,17 @@ export const metadata: Metadata = { title: "Tasks" };
 export const instant = false;
 const statuses = ["TODO","IN_PROGRESS","DONE","BLOCKED"] as const;
 
+async function loadTasks() {
+  return prisma.task.findMany({ orderBy: [{ status: "asc" }, { dueDate: "asc" }, { createdAt: "desc" }], include: { engagement: { select: { title: true, client: { select: { name: true } } } } } });
+}
+
+type TaskRow = Awaited<ReturnType<typeof loadTasks>>[number];
+type EngagementOption = {id:string; title:string; client:{name:string}};
+
 export default async function Page() {
   await requireAdmin();
-  let tasks: any[] = []; let engagements: {id:string; title:string; client:{name:string}}[] = []; let dbFailed = false;
-  try { [tasks, engagements] = await Promise.all([prisma.task.findMany({ orderBy: [{ status: "asc" }, { dueDate: "asc" }, { createdAt: "desc" }], include: { engagement: { select: { title: true, client: { select: { name: true } } } } } }), prisma.engagement.findMany({ orderBy: { createdAt: "desc" }, select: { id: true, title: true, client: { select: { name: true } } } })]); } catch { dbFailed = true; }
+  let tasks: TaskRow[] = []; let engagements: EngagementOption[] = []; let dbFailed = false;
+  try { [tasks, engagements] = await Promise.all([loadTasks(), prisma.engagement.findMany({ orderBy: { createdAt: "desc" }, select: { id: true, title: true, client: { select: { name: true } } } })]); } catch { dbFailed = true; }
   return <div className="space-y-6"><AdminPageHeader kicker="Delivery" title="Task manager" description="Track work items across client projects." />
     {dbFailed ? <div className="rounded-2xl border border-amber-500/25 bg-amber-500/[0.06] p-6 text-[13px] text-muted-foreground">Database not reachable.</div> : <>
     <form action={quickSaveTaskAction} className="rounded-2xl border border-border bg-card/40 p-5 sm:p-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-6">

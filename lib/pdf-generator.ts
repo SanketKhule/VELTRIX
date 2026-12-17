@@ -3,6 +3,12 @@ import PdfPrinter from "pdfmake";
 import type { TDocumentDefinitions } from "pdfmake/interfaces";
 
 type DocKind = "QUOTATION" | "INVOICE" | "CONTRACT";
+type PdfDocument = {
+  on(event: "data", listener: (chunk: Buffer) => void): PdfDocument;
+  on(event: "end", listener: () => void): PdfDocument;
+  on(event: "error", listener: (error: Error) => void): PdfDocument;
+  end(): void;
+};
 const fonts = { Roboto: { normal: "Helvetica", bold: "Helvetica-Bold", italics: "Helvetica-Oblique", bolditalics: "Helvetica-BoldOblique" } };
 function money(minor: number | null | undefined, currency: string) {
   if (minor == null) return "-";
@@ -10,7 +16,7 @@ function money(minor: number | null | undefined, currency: string) {
 }
 
 export async function renderBusinessDocumentPdf(input: { kind: DocKind; number: string; title: string; issuedAt: Date; clientName: string; clientEmail: string; clientCompany?: string | null; engagementTitle?: string | null; notes?: string | null; amountMinor?: number | null; currency?: string; dueDate?: string | null; }): Promise<Buffer> {
-  const printer = new (PdfPrinter as unknown as { new(fonts: unknown): { createPdfKitDocument(doc: TDocumentDefinitions): any } })(fonts);
+  const printer = new (PdfPrinter as unknown as { new(fonts: unknown): { createPdfKitDocument(doc: TDocumentDefinitions): PdfDocument } })(fonts);
   const amount = money(input.amountMinor, input.currency || "INR");
   const isContract = input.kind === "CONTRACT";
   const doc: TDocumentDefinitions = {
@@ -38,7 +44,7 @@ export async function renderBusinessDocumentPdf(input: { kind: DocKind; number: 
     const pdf = printer.createPdfKitDocument(doc);
     pdf.on("data", (c: Buffer) => chunks.push(c));
     pdf.on("end", () => resolve(Buffer.concat(chunks)));
-    pdf.on("error", reject);
+    pdf.on("error", (error) => reject(error));
     pdf.end();
   });
 }

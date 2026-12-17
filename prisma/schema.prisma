@@ -97,6 +97,11 @@ enum FeedbackRequestStatus {
   CANCELLED
 }
 
+enum MeetingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
 enum MessageChannel {
   EMAIL
   WHATSAPP
@@ -173,6 +178,7 @@ model Lead {
   estimateId  String?   @unique
   estimate    Estimate? @relation(fields: [estimateId], references: [id], onDelete: SetNull)
   emailEvents EmailEvent[]
+  meetings    Meeting[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
@@ -440,6 +446,7 @@ model Payment {
   verifiedAt    DateTime?
   verifiedById  String?
   verifiedBy    User?            @relation("PaymentVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+  reminders     PaymentReminder[]
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
 
@@ -489,9 +496,54 @@ model FeedbackRequest {
   sentAt       DateTime?
   completedAt  DateTime?
   qstashMessageId String?            @unique
+  attemptCount Int                   @default(0)
+  lastError    String?
   createdAt    DateTime              @default(now())
 
   @@index([status, scheduledFor])
+}
+
+model PaymentReminder {
+  id              String              @id @default(cuid())
+  paymentId       String
+  payment         Payment             @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  type            String
+  recipient       String
+  subject         String
+  status          EmailDeliveryStatus @default(PENDING)
+  scheduledFor    DateTime
+  sentAt          DateTime?
+  providerEmailId String?             @unique
+  qstashMessageId String?             @unique
+  attemptCount    Int                 @default(0)
+  lastError       String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@unique([paymentId, type])
+  @@index([status, scheduledFor])
+}
+
+model Meeting {
+  id              String        @id @default(cuid())
+  leadId          String?
+  lead            Lead?         @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  name            String
+  email           String
+  title           String
+  description     String?
+  startsAt        DateTime
+  endsAt          DateTime
+  timeZone        String        @default("Asia/Kolkata")
+  calendarEventId String?       @unique
+  meetLink        String
+  calendarLink    String?
+  status          MeetingStatus @default(CONFIRMED)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([email, startsAt])
+  @@index([status, startsAt])
 }
 
 

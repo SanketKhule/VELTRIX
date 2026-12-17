@@ -5,6 +5,9 @@ import {
   feedbackRequestSchema,
   leadContactSchema,
   leadRequestSchema,
+  meetingRequestSchema,
+  qstashFeedbackJobSchema,
+  qstashPaymentReminderJobSchema,
   slugify,
   toList,
   toProcess,
@@ -116,6 +119,64 @@ describe("feedbackRequestSchema", () => {
     assert.equal(
       feedbackRequestSchema.safeParse({ ...validFeedback, message: "Good" })
         .success,
+      false,
+    );
+  });
+});
+
+describe("meetingRequestSchema", () => {
+  const validMeeting = {
+    name: "Asha Verma",
+    email: "ASHA@Example.com",
+    title: "Website consultation",
+    date: "2026-12-21",
+    time: "10:30",
+  };
+
+  it("normalises a valid weekday booking slot", () => {
+    const parsed = meetingRequestSchema.parse(validMeeting);
+    assert.equal(parsed.email, "asha@example.com");
+    assert.equal(parsed.time, "10:30");
+    assert.equal(parsed.details, undefined);
+  });
+
+  it("rejects slots outside business hours and malformed dates", () => {
+    assert.equal(
+      meetingRequestSchema.safeParse({ ...validMeeting, time: "08:00" }).success,
+      false,
+    );
+    assert.equal(
+      meetingRequestSchema.safeParse({ ...validMeeting, time: "18:30" }).success,
+      false,
+    );
+    assert.equal(
+      meetingRequestSchema.safeParse({ ...validMeeting, date: "21-12-2026" }).success,
+      false,
+    );
+  });
+});
+
+describe("QStash job schemas", () => {
+  it("accepts payment and feedback jobs only with exact kinds", () => {
+    assert.equal(
+      qstashPaymentReminderJobSchema.safeParse({
+        kind: "payment-reminder",
+        reminderId: "reminder_1",
+      }).success,
+      true,
+    );
+    assert.equal(
+      qstashFeedbackJobSchema.safeParse({
+        kind: "feedback-request",
+        requestId: "request_1",
+      }).success,
+      true,
+    );
+    assert.equal(
+      qstashFeedbackJobSchema.safeParse({
+        kind: "payment-reminder",
+        requestId: "request_1",
+      }).success,
       false,
     );
   });

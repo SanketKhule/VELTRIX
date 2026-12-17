@@ -8,10 +8,16 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { formatDate, formatMinor } from "@/lib/business/format";
 export const metadata: Metadata = { title: "Projects" };
 export const instant = false;
+async function loadRows() {
+  return prisma.engagement.findMany({ orderBy: { createdAt: "desc" }, include: { client: { select: { name: true } }, _count: { select: { tasks: true, payments: true } } } });
+}
+
+type EngagementRow = Awaited<ReturnType<typeof loadRows>>[number];
+
 export default async function Page() {
   await requireAdmin();
-  let rows: any[] = []; let dbFailed = false;
-  try { rows = await prisma.engagement.findMany({ orderBy: { createdAt: "desc" }, include: { client: { select: { name: true } }, _count: { select: { tasks: true, payments: true } } } }); } catch { dbFailed = true; }
+  let rows: EngagementRow[] = []; let dbFailed = false;
+  try { rows = await loadRows(); } catch { dbFailed = true; }
   return <div className="space-y-6"><AdminPageHeader kicker="Delivery" title="Project management" description="Track client engagements from discovery to completion." action={{ href: "/admin/engagements/new", label: "New project" }} />
     {dbFailed ? <div className="rounded-2xl border border-amber-500/25 bg-amber-500/[0.06] p-6 text-[13px] text-muted-foreground">Database not reachable.</div>
     : rows.length === 0 ? <EmptyState title="No projects yet" description="Create an engagement to track scope, tasks, time, and payments." action={{ href: "/admin/engagements/new", label: "Add project" }} />

@@ -8,12 +8,27 @@ import { cn } from "@/lib/utils";
 
 type State = "idle" | "submitting" | "success";
 
-export function FeedbackForm() {
+type FeedbackFormProps = {
+  initial?: {
+    name?: string;
+    email?: string;
+    company?: string;
+    project?: string;
+  };
+  requestId?: string;
+  requestToken?: string;
+};
+
+export function FeedbackForm({
+  initial,
+  requestId,
+  requestToken,
+}: FeedbackFormProps = {}) {
   const [form, setForm] = useState({
-    name: "",
-    email: "",
-    company: "",
-    project: "",
+    name: initial?.name ?? "",
+    email: initial?.email ?? "",
+    company: initial?.company ?? "",
+    project: initial?.project ?? "",
     rating: 0,
     message: "",
   });
@@ -52,6 +67,7 @@ export function FeedbackForm() {
           consent,
           website: websiteRef.current?.value ?? "",
           startedAt: startedAt.current,
+          ...(requestId && requestToken ? { requestId, requestToken } : {}),
         }),
       });
       const result = (await response.json().catch(() => ({}))) as {

@@ -7,7 +7,8 @@ const MAX_RETRIES = 3;
 export type QstashJob =
   | { kind: "email"; eventId: string }
   | { kind: "daily-summary" }
-  | { kind: "feedback-request"; requestId: string };
+  | { kind: "feedback-request"; requestId: string }
+  | { kind: "payment-reminder"; reminderId: string };
 
 export type QstashConfig = {
   token: string;

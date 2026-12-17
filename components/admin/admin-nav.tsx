@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BriefcaseBusiness,
+  CalendarDays,
   Calculator,
   Clock3,
   FileText,
@@ -27,6 +28,7 @@ import { cn } from "@/lib/utils";
 const items = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/admin/leads", label: "Leads", icon: Users },
+  { href: "/admin/meetings", label: "Meetings", icon: CalendarDays },
   { href: "/admin/clients", label: "Clients", icon: UserRound },
   { href: "/admin/engagements", label: "Projects", icon: FolderKanban },
   { href: "/admin/tasks", label: "Tasks", icon: ListChecks },

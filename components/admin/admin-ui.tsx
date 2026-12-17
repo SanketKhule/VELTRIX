@@ -93,6 +93,7 @@ const statusStyles: Record<string, string> = {
   SENT: "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
   DELIVERED: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
   SCHEDULED: "border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300",
+  CONFIRMED: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
   CANCELLED: "border-slate-500/30 bg-slate-500/10 text-slate-700 dark:text-slate-300",
   SKIPPED: "border-slate-500/30 bg-slate-500/10 text-slate-700 dark:text-slate-300",
   PUBLISHED: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
