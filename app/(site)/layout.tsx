@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site/site-header";
 import { ScrollProgress } from "@/components/site/scroll-progress";
 import { CustomCursor } from "@/components/site/custom-cursor";
 import { WhatsAppFab } from "@/components/site/whatsapp-fab";
+import { VisitorLoginPrompt } from "@/components/site/visitor-login-prompt";
 import { FeedbackSection } from "@/components/feedback/feedback-section";
 import { siteEntityGraph } from "@/lib/seo";
 
@@ -21,6 +22,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       </Suspense>
       <SiteFooter />
       <WhatsAppFab />
+      <VisitorLoginPrompt />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

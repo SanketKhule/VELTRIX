@@ -79,6 +79,121 @@ function button(label: string, href: string, secondary = false): string {
   return `<a href="${escapeHtml(href)}" style="display:inline-block;margin:0 8px 10px 0;padding:13px 20px;border-radius:999px;border:1px solid ${secondary ? BRAND.border : BRAND.evergreen};background:${secondary ? BRAND.card : BRAND.evergreen};color:${secondary ? BRAND.ink : BRAND.porcelain};font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;line-height:1;text-decoration:none">${escapeHtml(label)}</a>`;
 }
 
+const CORPORATE = {
+  body: "#374151",
+  soft: "#f7f8f6",
+  page: "#eef1f2",
+  quiet: "#8a938d",
+} as const;
+
+function corporateButton(label: string, href: string, secondary = false): string {
+  return `<a href="${escapeHtml(href)}" style="display:inline-block;margin:0 10px 10px 0;padding:12px 22px;border-radius:6px;border:1px solid ${secondary ? BRAND.border : BRAND.evergreen};background:${secondary ? BRAND.card : BRAND.evergreen};color:${secondary ? BRAND.ink : BRAND.card};font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;line-height:1;text-decoration:none">${escapeHtml(label)}</a>`;
+}
+
+function signatureHtml(): string {
+  return `<div style="margin:26px 0 0;padding:18px 0 0;border-top:1px solid ${BRAND.border}">
+    <p style="margin:0;color:${CORPORATE.body};font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7">Warm regards,</p>
+    <p style="margin:6px 0 0;color:${BRAND.ink};font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:700;line-height:1.5">Sanket Khule</p>
+    <p style="margin:2px 0 0;color:${BRAND.muted};font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6">Founder &amp; Full Stack Developer<br>Veltrix Technologies</p>
+  </div>`;
+}
+
+const SIGNATURE_TEXT = [
+  "",
+  "Warm regards,",
+  "Sanket Khule",
+  "Founder & Full Stack Developer",
+  "Veltrix Technologies",
+];
+
+function nextStepsBlock(items: string[]): string {
+  return `<div style="margin:22px 0;padding:16px 20px;border:1px solid ${BRAND.border};border-radius:8px;background:${CORPORATE.soft}">
+    <div style="margin:0 0 10px;color:${BRAND.ink};font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase">Next steps</div>
+    <ol style="margin:0;padding-left:18px;color:${CORPORATE.body};font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.8">
+      ${items.map((item) => `<li style="margin:0 0 4px">${escapeHtml(item)}</li>`).join("")}
+    </ol>
+  </div>`;
+}
+
+function infoCard(title: string, rows: Array<[string, string | null | undefined]>): string {
+  return `<div style="margin:22px 0;padding:16px 20px;border:1px solid ${BRAND.border};border-radius:8px;background:#fbfcfa"><div style="margin-bottom:8px;color:${BRAND.ink};font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase">${escapeHtml(title)}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${detailRows(rows)}</table></div>`;
+}
+
+function emailContactLine(separator: string): string {
+  const websiteLabel = siteConfig.url.replace(/^https?:\/\//, "").replace(/\/+$/, "");
+  const parts = [
+    siteConfig.email
+      ? `<a href="mailto:${escapeHtml(siteConfig.email)}" style="color:${BRAND.muted};text-decoration:none">${escapeHtml(siteConfig.email)}</a>`
+      : "",
+    siteConfig.phone ? `<span style="color:${BRAND.muted}">${escapeHtml(siteConfig.phone)}</span>` : "",
+    `<a href="${escapeHtml(siteConfig.url)}" style="color:${BRAND.muted};text-decoration:none">${escapeHtml(websiteLabel)}</a>`,
+  ].filter(Boolean);
+  return parts.join(separator);
+}
+
+function inquiryEmailShell(options: {
+  preheader: string;
+  eyebrow: string;
+  title: string;
+  reference: string;
+  date: Date;
+  body: string;
+  footerNote?: string;
+}): string {
+  const logoUrl = absoluteUrl("/icon-192.png");
+  const separator = `<span style="color:${BRAND.border}">&nbsp;|&nbsp;</span>`;
+  const contactLine = emailContactLine(separator);
+
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>${escapeHtml(options.title)}</title>
+  </head>
+  <body style="margin:0;padding:0;background:${CORPORATE.page};">
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${escapeHtml(options.preheader)}</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;background:${CORPORATE.page}">
+      <tr><td align="center" style="padding:28px 12px">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:640px;border:1px solid ${BRAND.border};border-radius:10px;background:${BRAND.card};overflow:hidden">
+          <tr><td style="background:${BRAND.evergreen};padding:0">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%">
+              <tr><td style="height:4px;background:${BRAND.pear};font-size:0;line-height:0">&nbsp;</td></tr>
+              <tr><td style="padding:22px 30px">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%"><tr>
+                  <td style="width:52px;vertical-align:middle"><img src="${escapeHtml(logoUrl)}" width="42" height="42" alt="Veltrix Technologies logo" style="display:block;width:42px;height:42px;border:0;border-radius:8px"></td>
+                  <td style="vertical-align:middle">
+                    <div style="color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:800;letter-spacing:3px;line-height:1.2">VELTRIX</div>
+                    <div style="margin-top:3px;color:#c3cec8;font-family:Arial,Helvetica,sans-serif;font-size:10px;letter-spacing:1.4px;line-height:1.4;text-transform:uppercase">Veltrix Technologies</div>
+                  </td>
+                </tr></table>
+              </td></tr>
+            </table>
+          </td></tr>
+          <tr><td style="background:${CORPORATE.soft};border-bottom:1px solid ${BRAND.border};padding:11px 30px">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%"><tr>
+              <td style="color:${BRAND.muted};font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6">Date: <span style="color:${BRAND.ink};font-weight:700">${escapeHtml(formatSubmissionDate(options.date))}</span></td>
+              <td align="right" style="color:${BRAND.muted};font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6">Reference No.: <span style="color:${BRAND.ink};font-weight:700">${escapeHtml(options.reference)}</span></td>
+            </tr></table>
+          </td></tr>
+          <tr><td style="padding:32px 30px 6px">
+            <div style="color:${BRAND.muted};font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:700;letter-spacing:1.8px;line-height:1.4;text-transform:uppercase">${escapeHtml(options.eyebrow)}</div>
+            <h1 style="margin:9px 0 0;color:${BRAND.ink};font-family:Arial,Helvetica,sans-serif;font-size:24px;font-weight:700;letter-spacing:-0.2px;line-height:1.3">${escapeHtml(options.title)}</h1>
+          </td></tr>
+          <tr><td style="padding:16px 30px 34px">${options.body}</td></tr>
+          <tr><td style="padding:20px 30px;border-top:1px solid ${BRAND.border};background:${CORPORATE.soft}">
+            <p style="margin:0;color:${BRAND.ink};font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;line-height:1.6">Veltrix Technologies &middot; ${escapeHtml(siteConfig.tagline)}</p>
+            <p style="margin:4px 0 0;color:${BRAND.muted};font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.7">${contactLine}</p>
+            <p style="margin:10px 0 0;color:${CORPORATE.quiet};font-family:Arial,Helvetica,sans-serif;font-size:10px;line-height:1.6">${escapeHtml(options.footerNote || "This is an official transactional communication regarding your project inquiry with Veltrix Technologies. If you received this message in error, please notify the sender and disregard its contents.")}</p>
+          </td></tr>
+        </table>
+        <p style="margin:14px auto 0;max-width:600px;color:${CORPORATE.quiet};font-family:Arial,Helvetica,sans-serif;font-size:10px;line-height:1.6;text-align:center">${escapeHtml(siteConfig.name)} &middot; ${escapeHtml(siteConfig.location)}</p>
+      </td></tr>
+    </table>
+  </body>
+</html>`;
+}
+
 function detailRows(rows: Array<[string, string | null | undefined]>): string {
   return rows
     .map(
@@ -164,15 +279,15 @@ export function inquiryEmailSubject(
 ): string {
   switch (type) {
     case "CLIENT_ACKNOWLEDGEMENT":
-      return `Thank You for Connecting with VELTRIX, ${leadName}!`;
+      return `Thank You for Your Inquiry, ${leadName} | VELTRIX`;
     case "ADMIN_NOTIFICATION":
       return `New Project Inquiry | ${leadName} — VELTRIX`;
     case "CLIENT_REMINDER_1":
-      return "Following Up on Your Project Inquiry | VELTRIX";
+      return "Follow-Up on Your Project Inquiry | VELTRIX";
     case "CLIENT_REMINDER_2":
-      return "Let's Discuss Your Project | VELTRIX";
+      return "Reminder: Let's Discuss Your Project | VELTRIX";
     case "CLIENT_REMINDER_3":
-      return "Ready to Bring Your Idea to Life? | VELTRIX";
+      return "Final Follow-Up on Your Project Inquiry | VELTRIX";
     case "ADMIN_PENDING_REMINDER":
       return "Action Required: Pending Client Inquiry | VELTRIX";
   }
@@ -183,33 +298,56 @@ function clientAcknowledgement(lead: InquiryForEmail): RenderedEmail {
   const whatsapp = whatsappLink(
     "Hello VELTRIX! I'm interested in your digital development services. I would like to discuss my project requirements.",
   );
+  const ref = reference(lead.id);
   const rows: Array<[string, string]> = [
-    ["Inquiry reference", reference(lead.id)],
-    ["Requested service", lead.service || "Not specified"],
-    ["Project budget", lead.budget || "Not specified"],
-    ["Submission date", formatSubmissionDate(lead.createdAt)],
-    ["Current status", "Inquiry Received"],
+    ["Reference No.", ref],
+    ["Requested Service", lead.service || "Not specified"],
+    ["Estimated Budget", lead.budget || "Not specified"],
+    ["Date of Submission", formatSubmissionDate(lead.createdAt)],
+    ["Current Status", "Inquiry Received"],
+  ];
+  const steps = [
+    "Review of your requirements by our team.",
+    "A response with clarifying questions or a proposed next step.",
+    "A consultation call, if you would like to discuss the scope and timeline in more detail.",
   ];
   const body = [
     paragraph(`Dear ${escapeHtml(firstName(lead.name))},`, true),
-    paragraph("Thank you for reaching out to VELTRIX."),
-    paragraph("We have successfully received your project inquiry and appreciate the opportunity to understand your requirements and help bring your vision to life."),
-    `<div style="margin:24px 0;padding:18px 20px;border:1px solid ${BRAND.border};border-radius:16px;background:#fafaf7"><div style="margin-bottom:8px;color:${BRAND.ink};font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase">Your inquiry details</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${detailRows(rows)}</table></div>`,
-    paragraph("Our team will carefully review your requirements and get back to you as soon as possible."),
-    paragraph("At VELTRIX, we believe in building exceptional digital experiences through innovation, transparency, and attention to detail."),
+    paragraph("Thank you for contacting Veltrix Technologies. We have received your project inquiry and appreciate your interest in working with us."),
+    paragraph(`Your inquiry has been recorded under Reference No. <strong>${escapeHtml(ref)}</strong>. Please quote this reference in any future correspondence related to this inquiry.`),
+    infoCard("Inquiry details", rows),
+    nextStepsBlock(steps),
+    paragraph("Our team will review your requirements and respond as soon as possible. If you have any additional information to share in the meantime, simply reply to this email."),
     paragraph("We look forward to discussing your project."),
-    `<div style="margin-top:24px">${button("Visit Our Website", site)}${whatsapp ? button("Contact on WhatsApp", whatsapp, true) : ""}</div>`,
+    `<div style="margin-top:22px">${corporateButton("Visit Our Website", site)}${whatsapp ? corporateButton("Contact on WhatsApp", whatsapp, true) : ""}</div>`,
+    signatureHtml(),
   ].join("");
   return {
     subject: inquiryEmailSubject("CLIENT_ACKNOWLEDGEMENT", lead.name),
-    html: emailShell({ preheader: `We received your VELTRIX project inquiry ${reference(lead.id)}.`, eyebrow: "Inquiry received", title: "Thank you for connecting with VELTRIX", body }),
+    html: inquiryEmailShell({
+      preheader: `Acknowledgement of your project inquiry — Reference No. ${ref}.`,
+      eyebrow: "Inquiry acknowledgement",
+      title: "Thank you for your inquiry",
+      reference: ref,
+      date: lead.createdAt,
+      body,
+    }),
     text: [
-      `Dear ${firstName(lead.name)},`, "", "Thank you for reaching out to VELTRIX.",
-      "We have successfully received your project inquiry and appreciate the opportunity to understand your requirements and help bring your vision to life.", "",
-      "Your Inquiry Details:", ...rows.map(([label, value]) => `${label}: ${value}`), "",
-      "Our team will carefully review your requirements and get back to you as soon as possible.", "",
-      "At VELTRIX, we believe in building exceptional digital experiences through innovation, transparency, and attention to detail.", "", "We look forward to discussing your project.", "",
-      `Visit Our Website: ${site}`, ...(whatsapp ? [`Contact on WhatsApp: ${whatsapp}`] : []), "", "Best regards,", "Sanket Khule", "Founder & Full Stack Developer", "VELTRIX", siteConfig.tagline,
+      "VELTRIX TECHNOLOGIES", "Inquiry Acknowledgement", "",
+      `Date: ${formatSubmissionDate(lead.createdAt)}`,
+      `Reference No.: ${ref}`, "",
+      `Dear ${firstName(lead.name)},`, "",
+      "Thank you for contacting Veltrix Technologies. We have received your project inquiry and appreciate your interest in working with us.", "",
+      `Your inquiry has been recorded under Reference No. ${ref}. Please quote this reference in any future correspondence related to this inquiry.`, "",
+      "INQUIRY DETAILS",
+      ...rows.map(([label, value]) => `${label}: ${value}`), "",
+      "NEXT STEPS",
+      ...steps.map((step, index) => `${index + 1}. ${step}`), "",
+      "Our team will review your requirements and respond as soon as possible. If you have any additional information to share in the meantime, simply reply to this email.", "",
+      "We look forward to discussing your project.", "",
+      `Visit Our Website: ${site}`,
+      ...(whatsapp ? [`Contact on WhatsApp: ${whatsapp}`] : []),
+      ...SIGNATURE_TEXT,
     ].join("\n"),
     replyTo: siteConfig.email || undefined,
   };
@@ -218,23 +356,40 @@ function clientAcknowledgement(lead: InquiryForEmail): RenderedEmail {
 function adminNotification(lead: InquiryForEmail): RenderedEmail {
   const inquiryUrl = absoluteUrl(`/admin/leads/${encodeURIComponent(lead.id)}`);
   const dashboardUrl = absoluteUrl("/admin");
+  const ref = reference(lead.id);
   const rows: Array<[string, string]> = [
-    ["Inquiry reference", reference(lead.id)], ["Client name", lead.name], ["Client email", lead.email],
-    ["Phone number", lead.phone || "Not provided"], ["Company name", lead.company || "Not provided"],
-    ["Requested service", lead.service || "Not specified"], ["Project budget", lead.budget || "Not specified"],
-    ["Expected deadline", lead.deadline || "Not specified"], ["Submission", `${formatSubmissionDate(lead.createdAt, true)} IST`],
-    ["Current status", lead.status.replaceAll("_", " ")],
+    ["Reference No.", ref], ["Client Name", lead.name], ["Client Email", lead.email],
+    ["Phone Number", lead.phone || "Not provided"], ["Company Name", lead.company || "Not provided"],
+    ["Requested Service", lead.service || "Not specified"], ["Estimated Budget", lead.budget || "Not specified"],
+    ["Expected Deadline", lead.deadline || "Not specified"], ["Date of Submission", `${formatSubmissionDate(lead.createdAt, true)} IST`],
+    ["Current Status", lead.status.replaceAll("_", " ")],
   ];
   const body = [
-    paragraph("A new project inquiry has been stored successfully and is ready for review."),
-    `<div style="margin:24px 0;padding:18px 20px;border:1px solid ${BRAND.border};border-radius:16px;background:#fafaf7"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${detailRows(rows)}</table></div>`,
-    `<div style="margin:20px 0;padding:18px 20px;border-left:4px solid ${BRAND.pear};background:#f6f7f2"><div style="margin-bottom:8px;color:${BRAND.muted};font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase">Project description</div><div style="color:${BRAND.ink};font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.75;white-space:pre-wrap">${escapeHtml(lead.message)}</div></div>`,
-    `<div style="margin-top:24px">${button("View Inquiry", inquiryUrl)}${button("Open Admin Dashboard", dashboardUrl, true)}</div>`,
+    paragraph("A new project inquiry has been recorded and is ready for review."),
+    infoCard("Inquiry details", rows),
+    `<div style="margin:20px 0;padding:16px 20px;border-left:3px solid ${BRAND.evergreen};background:${CORPORATE.soft}"><div style="margin-bottom:8px;color:${BRAND.muted};font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase">Project description</div><div style="color:${BRAND.ink};font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.75;white-space:pre-wrap">${escapeHtml(lead.message)}</div></div>`,
+    `<div style="margin-top:22px">${corporateButton("View Inquiry", inquiryUrl)}${corporateButton("Open Admin Dashboard", dashboardUrl, true)}</div>`,
   ].join("");
   return {
     subject: inquiryEmailSubject("ADMIN_NOTIFICATION", lead.name),
-    html: emailShell({ preheader: `New inquiry from ${lead.name}.`, eyebrow: "New project inquiry", title: `${lead.name} has submitted an inquiry`, body }),
-    text: ["New Project Inquiry — VELTRIX", "", ...rows.map(([label, value]) => `${label}: ${value}`), "", "Project description:", lead.message, "", `View Inquiry: ${inquiryUrl}`, `Open Admin Dashboard: ${dashboardUrl}`].join("\n"),
+    html: inquiryEmailShell({
+      preheader: `New project inquiry from ${lead.name} — Reference No. ${ref}.`,
+      eyebrow: "New project inquiry",
+      title: `${lead.name} has submitted an inquiry`,
+      reference: ref,
+      date: lead.createdAt,
+      body,
+      footerNote: "Internal administrative notification generated for Veltrix Technologies.",
+    }),
+    text: [
+      "VELTRIX TECHNOLOGIES", "New Project Inquiry — Internal Notification", "",
+      `Date: ${formatSubmissionDate(lead.createdAt, true)} IST`,
+      `Reference No.: ${ref}`, "",
+      ...rows.map(([label, value]) => `${label}: ${value}`), "",
+      "PROJECT DESCRIPTION", lead.message, "",
+      `View Inquiry: ${inquiryUrl}`,
+      `Open Admin Dashboard: ${dashboardUrl}`,
+    ].join("\n"),
     replyTo: lead.email,
   };
 }
@@ -243,20 +398,75 @@ function clientReminder(lead: InquiryForEmail, type: "CLIENT_REMINDER_1" | "CLIE
   const booking = siteConfig.bookingUrl;
   const whatsapp = whatsappLink("Hello VELTRIX! I'm following up on my project inquiry and would like to discuss the next steps.");
   const optOut = reminderFooter(lead);
+  const ref = reference(lead.id);
   const copy = type === "CLIENT_REMINDER_1"
-    ? { eyebrow: "A quick follow-up", title: "Following up on your project inquiry", paragraphs: ["Thank you again for sharing your project with VELTRIX. We are following up to make sure you have a clear next step.", "If you have additional context, references, or questions, simply reply to this email and we will include them in our review."] }
+    ? {
+        eyebrow: "Follow-up communication",
+        title: "Follow-up on your project inquiry",
+        preheader: `A follow-up regarding your project inquiry — Reference No. ${ref}.`,
+        paragraphs: [
+          "Thank you again for sharing your project requirements with Veltrix Technologies. We are writing to follow up on the inquiry you submitted to us.",
+          "If you would like to proceed, or if you have any questions regarding scope, timelines, or budget, please reply to this email quoting the reference number above. We would be glad to assist.",
+        ],
+      }
     : type === "CLIENT_REMINDER_2"
-      ? { eyebrow: "Let's talk", title: "Let’s discuss your project", paragraphs: ["Your project inquiry is still open with VELTRIX. A short conversation can help us confirm the scope, priorities, and the most practical way forward.", "You are welcome to reply with a suitable time or use the consultation option below."] }
-      : { eyebrow: "Whenever you're ready", title: "Ready to bring your idea to life?", paragraphs: ["This is our final automatic follow-up about your project inquiry. If the timing is right, we would be glad to help turn your requirements into a clear, buildable plan.", "There is no pressure—reply whenever you are ready, and we will continue from your original inquiry."] };
+      ? {
+          eyebrow: "Reminder",
+          title: "Let's discuss your project requirements",
+          preheader: `A reminder regarding your project inquiry — Reference No. ${ref}.`,
+          paragraphs: [
+            "We are following up once more regarding your project inquiry with Veltrix Technologies. A brief discussion can help us understand your priorities and recommend the most practical way forward.",
+            "You may reply with a convenient time for a call, or use the consultation option below to schedule one directly.",
+          ],
+        }
+      : {
+          eyebrow: "Final reminder",
+          title: "Final follow-up on your project inquiry",
+          preheader: `A final follow-up regarding your project inquiry — Reference No. ${ref}.`,
+          paragraphs: [
+            "This is the final automated follow-up regarding your project inquiry. We understand that priorities and timelines can change, and there is no obligation to respond.",
+            "If you are still considering the project, simply reply to this email or schedule a consultation at your convenience. We will continue from your original requirements whenever you are ready.",
+          ],
+        };
+  const rows: Array<[string, string]> = [
+    ["Reference No.", ref],
+    ["Requested Service", lead.service || "Not specified"],
+    ["Date of Submission", formatSubmissionDate(lead.createdAt)],
+    ["Current Status", "Awaiting Your Response"],
+  ];
   const body = [
-    paragraph(`Dear ${escapeHtml(firstName(lead.name))},`, true), ...copy.paragraphs.map((item) => paragraph(item)),
-    `<div style="margin:22px 0;padding:16px 18px;border:1px solid ${BRAND.border};border-radius:14px;background:#fafaf7;color:${BRAND.ink};font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.7"><strong>Inquiry reference:</strong> ${escapeHtml(reference(lead.id))}<br><strong>Requested service:</strong> ${escapeHtml(lead.service || "Not specified")}</div>`,
-    `<div style="margin-top:24px">${booking ? button("Book a Consultation", booking) : button("Visit Our Website", siteConfig.url)}${whatsapp ? button("Contact on WhatsApp", whatsapp, true) : ""}</div>`, optOut.html,
+    paragraph(`Dear ${escapeHtml(firstName(lead.name))},`, true),
+    ...copy.paragraphs.map((item) => paragraph(item)),
+    infoCard("Inquiry summary", rows),
+    `<div style="margin-top:22px">${booking ? corporateButton("Book a Consultation", booking) : corporateButton("Visit Our Website", siteConfig.url)}${whatsapp ? corporateButton("Contact on WhatsApp", whatsapp, true) : ""}</div>`,
+    optOut.html,
+    signatureHtml(),
   ].join("");
   return {
     subject: inquiryEmailSubject(type, lead.name),
-    html: emailShell({ preheader: `${copy.title} — VELTRIX`, eyebrow: copy.eyebrow, title: copy.title, body }),
-    text: [`Dear ${firstName(lead.name)},`, "", ...copy.paragraphs.flatMap((item) => [item, ""]), `Inquiry reference: ${reference(lead.id)}`, `Requested service: ${lead.service || "Not specified"}`, "", ...(booking ? [`Book a Consultation: ${booking}`] : [`Visit Our Website: ${siteConfig.url}`]), ...(whatsapp ? [`Contact on WhatsApp: ${whatsapp}`] : []), "", optOut.text, "", "Best regards,", "Sanket Khule", "Founder & Full Stack Developer", "VELTRIX"].join("\n"),
+    html: inquiryEmailShell({
+      preheader: copy.preheader,
+      eyebrow: copy.eyebrow,
+      title: copy.title,
+      reference: ref,
+      date: new Date(),
+      body,
+      footerNote: "This follow-up is a transactional service message regarding your project inquiry with Veltrix Technologies.",
+    }),
+    text: [
+      "VELTRIX TECHNOLOGIES", copy.title, "",
+      `Date: ${formatSubmissionDate(new Date())}`,
+      `Reference No.: ${ref}`, "",
+      `Dear ${firstName(lead.name)},`, "",
+      ...copy.paragraphs.flatMap((item) => [item, ""]),
+      "INQUIRY SUMMARY",
+      ...rows.map(([label, value]) => `${label}: ${value}`), "",
+      ...(booking ? [`Book a Consultation: ${booking}`] : [`Visit Our Website: ${siteConfig.url}`]),
+      ...(whatsapp ? [`Contact on WhatsApp: ${whatsapp}`] : []),
+      "",
+      optOut.text,
+      ...SIGNATURE_TEXT,
+    ].join("\n"),
     replyTo: siteConfig.email || undefined,
   };
 }
@@ -264,13 +474,39 @@ function clientReminder(lead: InquiryForEmail, type: "CLIENT_REMINDER_1" | "CLIE
 function adminPendingReminder(lead: InquiryForEmail): RenderedEmail {
   const inquiryUrl = absoluteUrl(`/admin/leads/${encodeURIComponent(lead.id)}`);
   const dashboardUrl = absoluteUrl("/admin");
+  const ref = reference(lead.id);
   const elapsedHours = Math.max(24, Math.floor((Date.now() - lead.createdAt.getTime()) / 3_600_000));
-  const rows: Array<[string, string]> = [["Client name", lead.name], ["Requested service", lead.service || "Not specified"], ["Inquiry reference", reference(lead.id)], ["Time since submission", `${elapsedHours} hours`], ["Current status", lead.status.replaceAll("_", " ")]];
-  const body = [paragraph("This inquiry has remained in the New state for more than the configured response window and may require attention."), `<div style="margin:24px 0;padding:18px 20px;border:1px solid ${BRAND.border};border-radius:16px;background:#fafaf7"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${detailRows(rows)}</table></div>`, `<div style="margin-top:24px">${button("View Inquiry", inquiryUrl)}${button("Open Admin Dashboard", dashboardUrl, true)}</div>`].join("");
+  const rows: Array<[string, string]> = [
+    ["Reference No.", ref],
+    ["Client Name", lead.name],
+    ["Requested Service", lead.service || "Not specified"],
+    ["Time Since Submission", `${elapsedHours} hours`],
+    ["Current Status", lead.status.replaceAll("_", " ")],
+  ];
+  const body = [
+    paragraph("This inquiry has remained in the New state beyond the configured response window and may require your attention."),
+    infoCard("Pending inquiry", rows),
+    `<div style="margin-top:22px">${corporateButton("View Inquiry", inquiryUrl)}${corporateButton("Open Admin Dashboard", dashboardUrl, true)}</div>`,
+  ].join("");
   return {
     subject: inquiryEmailSubject("ADMIN_PENDING_REMINDER", lead.name),
-    html: emailShell({ preheader: `Pending inquiry ${reference(lead.id)} requires attention.`, eyebrow: "Action required", title: "A client inquiry is still pending", body }),
-    text: ["Action Required: Pending Client Inquiry — VELTRIX", "", ...rows.map(([label, value]) => `${label}: ${value}`), "", `View Inquiry: ${inquiryUrl}`, `Open Admin Dashboard: ${dashboardUrl}`].join("\n"),
+    html: inquiryEmailShell({
+      preheader: `Pending inquiry — Reference No. ${ref} — requires attention.`,
+      eyebrow: "Action required",
+      title: "A client inquiry is still pending",
+      reference: ref,
+      date: new Date(),
+      body,
+      footerNote: "Internal administrative reminder generated for Veltrix Technologies.",
+    }),
+    text: [
+      "VELTRIX TECHNOLOGIES", "Action Required: Pending Client Inquiry", "",
+      `Date: ${formatSubmissionDate(new Date())}`,
+      `Reference No.: ${ref}`, "",
+      ...rows.map(([label, value]) => `${label}: ${value}`), "",
+      `View Inquiry: ${inquiryUrl}`,
+      `Open Admin Dashboard: ${dashboardUrl}`,
+    ].join("\n"),
     replyTo: lead.email,
   };
 }

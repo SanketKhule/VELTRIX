@@ -11,6 +11,7 @@ import {
   slugify,
   toList,
   toProcess,
+  visitorContactSchema,
 } from "../lib/validation";
 
 const validLead = {
@@ -19,6 +20,47 @@ const validLead = {
   message: "We need a new marketing website for our studio.",
   consent: true,
 };
+
+describe("visitorContactSchema", () => {
+  it("accepts email and phone and normalises the email", () => {
+    const parsed = visitorContactSchema.parse({
+      email: "  Visitor@Example.com ",
+      phone: "+91 98765 43210",
+    });
+    assert.equal(parsed.email, "visitor@example.com");
+    assert.equal(parsed.phone, "+91 98765 43210");
+  });
+
+  it("requires both email and a valid phone", () => {
+    assert.equal(
+      visitorContactSchema.safeParse({ email: "bad", phone: "+91 98765 43210" })
+        .success,
+      false,
+    );
+    assert.equal(
+      visitorContactSchema.safeParse({ email: "visitor@example.com" }).success,
+      false,
+    );
+    assert.equal(
+      visitorContactSchema.safeParse({
+        email: "visitor@example.com",
+        phone: "abc",
+      }).success,
+      false,
+    );
+  });
+
+  it("rejects filled honeypot fields", () => {
+    assert.equal(
+      visitorContactSchema.safeParse({
+        email: "visitor@example.com",
+        phone: "+91 98765 43210",
+        website: "spam.example",
+      }).success,
+      false,
+    );
+  });
+});
 
 describe("leadContactSchema", () => {
   it("accepts a valid inquiry and normalises the email", () => {

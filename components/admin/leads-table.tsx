@@ -11,6 +11,7 @@ export type LeadRow = {
   id: string;
   name: string;
   email: string;
+  phone: string | null;
   company: string | null;
   service: string | null;
   budget: string | null;
@@ -37,7 +38,7 @@ export function LeadsTable({ leads }: { leads: LeadRow[] }) {
     return leads.filter((lead) => {
       if (status !== "ALL" && lead.status !== status) return false;
       if (!term) return true;
-      return [lead.name, lead.email, lead.company, lead.service]
+      return [lead.name, lead.email, lead.phone, lead.company, lead.service]
         .filter(Boolean)
         .some((value) => value!.toLowerCase().includes(term));
     });
@@ -51,7 +52,7 @@ export function LeadsTable({ leads }: { leads: LeadRow[] }) {
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search name, email, company…"
+            placeholder="Search name, email, phone…"
             className="field-input h-10 py-0 pl-9 text-[13px]"
             aria-label="Search leads"
           />
@@ -106,8 +107,14 @@ export function LeadsTable({ leads }: { leads: LeadRow[] }) {
                     </span>
                     <span className="mt-0.5 block text-[11px] text-muted-foreground">
                       {lead.email}
-                      {lead.company ? ` · ${lead.company}` : ""}
                     </span>
+                    {(lead.phone || lead.company) && (
+                      <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                        {lead.phone ?? ""}
+                        {lead.phone && lead.company ? " · " : ""}
+                        {lead.company ?? ""}
+                      </span>
+                    )}
                   </Link>
                 </td>
                 <td className="py-3.5 text-[12px] text-muted-foreground">

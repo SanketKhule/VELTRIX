@@ -25,6 +25,7 @@ export function escapeTelegramHtml(value: string): string {
 function sourceLabel(source: string): string {
   if (source === "estimator") return "Estimate request";
   if (source === "contact-page") return "Contact inquiry";
+  if (source === "website-visitor") return "Visitor contact";
   return "Website inquiry";
 }
 

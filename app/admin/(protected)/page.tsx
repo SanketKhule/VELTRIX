@@ -5,6 +5,9 @@ import {
   Calculator,
   Database,
   FolderKanban,
+  Mail,
+  Phone,
+  UserCheck,
   Users,
 } from "lucide-react";
 import {
@@ -43,8 +46,16 @@ export default async function AdminDashboardPage() {
           id: string;
           name: string;
           email: string;
+          phone: string | null;
           service: string | null;
           status: string;
+          createdAt: Date;
+        }[];
+        visitorLoginsCount: number;
+        visitorLogins: {
+          id: string;
+          email: string;
+          phone: string | null;
           createdAt: Date;
         }[];
         recentEstimates: {
@@ -67,6 +78,8 @@ export default async function AdminDashboardPage() {
       services,
       packages,
       recentLeads,
+      visitorLoginsCount,
+      visitorLogins,
       recentEstimates,
     ] = await Promise.all([
       prisma.lead.count({ where: { status: "NEW" } }),
@@ -82,8 +95,21 @@ export default async function AdminDashboardPage() {
           id: true,
           name: true,
           email: true,
+          phone: true,
           service: true,
           status: true,
+          createdAt: true,
+        },
+      }),
+      prisma.lead.count({ where: { source: "website-visitor" } }),
+      prisma.lead.findMany({
+        where: { source: "website-visitor" },
+        orderBy: { createdAt: "desc" },
+        take: 8,
+        select: {
+          id: true,
+          email: true,
+          phone: true,
           createdAt: true,
         },
       }),
@@ -108,6 +134,8 @@ export default async function AdminDashboardPage() {
       services,
       packages,
       recentLeads,
+      visitorLoginsCount,
+      visitorLogins,
       recentEstimates,
     };
   } catch {
@@ -206,8 +234,14 @@ export default async function AdminDashboardPage() {
                             {lead.name}
                           </p>
                           <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
-                            {lead.service ?? lead.email}
+                            {lead.email}
+                            {lead.phone ? ` · ${lead.phone}` : ""}
                           </p>
+                          {lead.service && (
+                            <p className="mt-0.5 truncate font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground">
+                              {lead.service}
+                            </p>
+                          )}
                         </div>
                         <div className="flex shrink-0 items-center gap-3">
                           <StatusBadge status={lead.status} />
@@ -293,6 +327,64 @@ export default async function AdminDashboardPage() {
                 </div>
               </div>
             </div>
+          </div>
+
+          <div className="overflow-hidden rounded-2xl border border-border bg-card/40">
+            <div className="flex items-center justify-between border-b border-border px-5 py-4">
+              <div className="flex items-center gap-2">
+                <UserCheck className="size-4 text-muted-foreground" />
+                <h2 className="font-heading text-[15px] font-medium">
+                  Visitor logins
+                </h2>
+                <span className="rounded-full border border-border px-2 py-0.5 font-mono text-[8.5px] uppercase tracking-[0.08em] text-muted-foreground">
+                  {data.visitorLoginsCount} total
+                </span>
+              </div>
+              <Link
+                href="/admin/leads"
+                className="inline-flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground"
+              >
+                View leads <ArrowUpRight className="size-3" />
+              </Link>
+            </div>
+            {data.visitorLogins.length === 0 ? (
+              <p className="px-5 py-8 text-center text-[13px] text-muted-foreground">
+                No visitor logins yet. Email and phone numbers submitted through
+                the visitor popup will appear here.
+              </p>
+            ) : (
+              <ul className="grid md:grid-cols-2 md:gap-x-6">
+                {data.visitorLogins.map((login) => (
+                  <li
+                    key={login.id}
+                    className="border-b border-border last:border-b-0 md:[&:nth-last-child(-n+2)]:border-b-0"
+                  >
+                    <Link
+                      href={`/admin/leads/${login.id}`}
+                      className="flex h-full items-center justify-between gap-4 px-5 py-3.5 transition-colors hover:bg-card/60"
+                    >
+                      <div className="flex min-w-0 items-start gap-3">
+                        <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full border border-border text-primary">
+                          <Mail className="size-3.5" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-[13px] font-medium">
+                            {login.email}
+                          </p>
+                          <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                            <Phone className="size-3" />
+                            {login.phone ?? "—"}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="hidden shrink-0 font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground md:inline">
+                        {formatDate(login.createdAt)}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </>
       )}

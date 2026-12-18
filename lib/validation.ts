@@ -27,6 +27,13 @@ export type LeadContactInput = z.input<typeof leadContactSchema>;
 export const leadRequestSchema = leadContactSchema.extend({ source: z.string().trim().max(60).optional() });
 export const estimateRequestSchema = leadContactSchema.extend({ selection: estimateSelectionSchema });
 
+export const visitorContactSchema = z.object({
+  email: z.string().trim().toLowerCase().email("Enter a valid email address").max(160),
+  phone: phoneSchema,
+  website: z.string().max(0, "Spam detected").optional().default(""),
+  startedAt: z.number().int().positive().optional(),
+});
+
 export const feedbackRequestSchema = z.object({
   name: z.string().trim().min(2, "Please enter your full name").max(80, "Name is too long"),
   email: z.string().trim().toLowerCase().email("Enter a valid email address").max(160),

@@ -15,6 +15,7 @@ export default async function AdminLeadsPage() {
     id: string;
     name: string;
     email: string;
+    phone: string | null;
     company: string | null;
     service: string | null;
     budget: string | null;
@@ -32,6 +33,7 @@ export default async function AdminLeadsPage() {
         id: true,
         name: true,
         email: true,
+        phone: true,
         company: true,
         service: true,
         budget: true,
@@ -49,6 +51,7 @@ export default async function AdminLeadsPage() {
     id: lead.id,
     name: lead.name,
     email: lead.email,
+    phone: lead.phone,
     company: lead.company,
     service: lead.service,
     budget: lead.budget,
@@ -63,7 +66,7 @@ export default async function AdminLeadsPage() {
       <AdminPageHeader
         kicker="Pipeline"
         title="Leads"
-        description="Every enquiry submitted through the contact form and project estimator."
+        description="Every enquiry submitted through the contact form, project estimator, and visitor popup."
       />
 
       {dbFailed ? (
