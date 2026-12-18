@@ -15,7 +15,7 @@ concurrency:
 
 env:
   NEXT_PUBLIC_SITE_URL: https://example.com
-  AUTH_SECRET: build-only-placeholder
+  AUTH_SECRET: ci-build-placeholder-secret-at-least-32-chars
 
 jobs:
   quality:

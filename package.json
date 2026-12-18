@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "pretypecheck": "prisma generate",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "test:watch": "tsx --test --watch tests/*.test.ts",
     "test:unit": "jest",
