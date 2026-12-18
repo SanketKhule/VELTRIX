@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { once } from "node:events";
 import { PassThrough, Readable } from "node:stream";
 import { describe, it } from "node:test";
 import ExcelJS from "exceljs";
@@ -24,6 +25,7 @@ describe("Excel reports", () => {
     const writer = new ExcelJS.stream.xlsx.WorkbookWriter({ stream, useSharedStrings: true });
     writer.addWorksheet("Report").addRow(["Example", 42]).commit();
     await writer.commit();
+    if (!stream.readableEnded) await once(stream, "end");
 
     const reader = new ExcelJS.stream.xlsx.WorkbookReader(Readable.from([Buffer.concat(chunks)]), {});
     const rows: ExcelJS.CellValue[][] = [];
