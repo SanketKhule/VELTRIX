@@ -2,13 +2,14 @@ import Link from "next/link";
 import { CalendarClock, Video } from "lucide-react";
 import { PageHero } from "@/components/site/page-hero";
 import { BookingForm } from "@/components/booking/booking-form";
+import { JsonLd } from "@/components/site/json-ld";
 import { isGoogleMeetingConfigured } from "@/lib/google-calendar";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, webPageJsonLd } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Book a Consultation with VELTRIX",
+  title: "Book a 30-Minute Web Consultation in Aurangabad",
   description:
-    "Reserve a 30-minute Google Meet consultation with VELTRIX and receive a calendar invitation instantly.",
+    "Book a 30-minute Google Meet consultation with VELTRIX about your website, e-commerce, mobile app or custom software project in Chhatrapati Sambhajinagar (Aurangabad).",
   path: "/book",
 });
 
@@ -17,6 +18,14 @@ export default function BookPage() {
 
   return (
     <>
+      <JsonLd
+        data={webPageJsonLd({
+          name: "Book a Web Development Consultation in Chhatrapati Sambhajinagar (Aurangabad)",
+          description:
+            "Reserve a 30-minute Google Meet consultation with VELTRIX about your website, e-commerce, mobile app or custom software project.",
+          path: "/book",
+        })}
+      />
       <PageHero
         index="07"
         kicker="Meeting booking"

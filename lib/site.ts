@@ -1,37 +1,80 @@
+/** Canonical production origin. Used whenever no valid public URL is configured. */
+export const PRODUCTION_SITE_URL = "https://veltrixtechnologies.website";
+
+const LOCAL_SITE_URL = "http://localhost:3000";
+
 function isLocalHost(url: string): boolean {
   return /localhost|127\.0\.0\.1/.test(url);
 }
 
 /**
- * Canonicalises the public site URL: strips trailing slashes and upgrades
- * plain `http://` to `https://` for real domains so canonical tags, sitemaps,
- * Open Graph URLs, and structured data never disagree on the scheme.
- * Localhost keeps `http://` so local development still works.
+ * Canonicalises the public site URL: adds a scheme when missing, strips
+ * trailing slashes, and upgrades plain `http://` to `https://` for real
+ * domains so canonical tags, sitemaps, Open Graph URLs, and structured data
+ * never disagree on the scheme. Localhost keeps `http://` so local
+ * development still works.
  */
 function canonicaliseUrl(raw: string): string {
-  const trimmed = raw.replace(/\/+$/, "");
-  if (!isLocalHost(trimmed) && trimmed.startsWith("http://")) {
+  let trimmed = raw.trim().replace(/\/+$/, "");
+  if (!/^https?:\/\//i.test(trimmed)) {
+    trimmed = `https://${trimmed}`;
+  }
+  if (!isLocalHost(trimmed) && /^http:\/\//i.test(trimmed)) {
     return `https://${trimmed.slice("http://".length)}`;
   }
   return trimmed;
 }
 
+function publicUrl(value: string | undefined): string | null {
+  const trimmed = value?.trim();
+  if (!trimmed || isLocalHost(trimmed)) return null;
+  return canonicaliseUrl(trimmed);
+}
+
+/**
+ * Resolves the public origin used across SEO output.
+ *
+ * Priority:
+ * 1. `NEXT_PUBLIC_SITE_URL` when it is a real (non-localhost) URL.
+ * 2. `NEXT_PUBLIC_SITE_URL` in development only, so local dev can use localhost.
+ * 3. Vercel's stable production domain (`VERCEL_PROJECT_PRODUCTION_URL`).
+ * 4. Netlify's primary site URL (`URL`).
+ * 5. The canonical production origin in production builds — localhost can
+ *    never leak into production metadata, sitemaps, robots.txt, or JSON-LD.
+ * 6. localhost in development.
+ */
 function resolveSiteUrl(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (explicit && !isLocalHost(explicit)) {
+  const production = process.env.NODE_ENV === "production";
+
+  const explicitPublic = publicUrl(explicit);
+  if (explicitPublic) return explicitPublic;
+
+  if (explicit && !production) {
     return canonicaliseUrl(explicit);
   }
-  if (process.env.URL) {
-    return process.env.URL;
-  }
 
-  if (process.env.DEPLOY_PRIME_URL) {
-    return process.env.DEPLOY_PRIME_URL;
-  }
-  return canonicaliseUrl(explicit || "http://localhost:3000");
+  const deploymentUrl =
+    publicUrl(process.env.VERCEL_PROJECT_PRODUCTION_URL) ??
+    publicUrl(process.env.URL) ??
+    (production ? null : publicUrl(process.env.DEPLOY_PRIME_URL));
+  if (deploymentUrl) return deploymentUrl;
+
+  return production ? PRODUCTION_SITE_URL : LOCAL_SITE_URL;
 }
 
 const siteUrl = resolveSiteUrl();
+
+/**
+ * Builds an absolute URL on the canonical public origin. Root paths keep a
+ * trailing slash (`https://domain/`) so sitemap, canonical, Open Graph, and
+ * JSON-LD URLs match exactly.
+ */
+export function absoluteUrl(path = "/"): string {
+  if (/^https?:\/\//i.test(path)) return path;
+  const suffix = path.startsWith("/") ? path : `/${path}`;
+  return `${siteConfig.url}${suffix}`;
+}
 
 function optional(value: string | undefined): string | null {
   const trimmed = value?.trim();

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import { contentTags, getProjects, getServices } from "@/lib/content/loaders";
-import { siteConfig } from "@/lib/site";
+import { absoluteUrl } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
@@ -13,61 +13,61 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
-      url: `${siteConfig.url}/`,
+      url: absoluteUrl("/"),
       lastModified,
       changeFrequency: "monthly",
       priority: 1,
     },
     {
-      url: `${siteConfig.url}/services`,
+      url: absoluteUrl("/services"),
       lastModified,
       changeFrequency: "monthly",
       priority: 0.9,
     },
     {
-      url: `${siteConfig.url}/projects`,
+      url: absoluteUrl("/projects"),
       lastModified,
       changeFrequency: "monthly",
       priority: 0.9,
     },
     {
-      url: `${siteConfig.url}/pricing`,
+      url: absoluteUrl("/pricing"),
       lastModified,
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
-      url: `${siteConfig.url}/estimate`,
+      url: absoluteUrl("/estimate"),
       lastModified,
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
-      url: `${siteConfig.url}/about`,
+      url: absoluteUrl("/about"),
       lastModified,
       changeFrequency: "yearly",
       priority: 0.7,
     },
     {
-      url: `${siteConfig.url}/contact`,
+      url: absoluteUrl("/contact"),
       lastModified,
       changeFrequency: "yearly",
       priority: 0.8,
     },
     {
-      url: `${siteConfig.url}/book`,
+      url: absoluteUrl("/book"),
       lastModified,
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
-      url: `${siteConfig.url}/privacy-policy`,
+      url: absoluteUrl("/privacy-policy"),
       lastModified,
       changeFrequency: "yearly",
       priority: 0.3,
     },
     {
-      url: `${siteConfig.url}/terms`,
+      url: absoluteUrl("/terms"),
       lastModified,
       changeFrequency: "yearly",
       priority: 0.3,
@@ -77,13 +77,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...staticRoutes,
     ...services.map((service) => ({
-      url: `${siteConfig.url}/services/${service.slug}`,
+      url: absoluteUrl(`/services/${service.slug}`),
       lastModified,
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),
     ...projects.map((project) => ({
-      url: `${siteConfig.url}/projects/${project.slug}`,
+      url: absoluteUrl(`/projects/${project.slug}`),
       lastModified,
       changeFrequency: "monthly" as const,
       priority: 0.6,

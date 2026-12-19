@@ -179,8 +179,16 @@ export const aiSearchUserAgents = [
   "YouBot",
 ] as const;
 
-/** Paths that must never be crawled or indexed. */
-export const privatePathPatterns = ["/admin", "/api"];
+/**
+ * Paths that must never be crawled or indexed: admin, API, and tokenised
+ * private utility pages (client feedback invitations, email reminder opt-out).
+ */
+export const privatePathPatterns = [
+  "/admin",
+  "/api",
+  "/feedback/request",
+  "/email-preferences",
+];
 
 /** Experimental llms.txt discovery surface (public pages only). */
 export const llmsTxtEnabled = true;

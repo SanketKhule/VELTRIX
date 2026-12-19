@@ -6,9 +6,9 @@ import { JsonLd } from "@/components/site/json-ld";
 import { pageMetadata, webPageJsonLd } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Website Cost Estimator (INR & USD)",
+  title: "Website Cost Estimator in Aurangabad (INR & USD)",
   description:
-    "Configure your website, ecommerce, web app, or mobile app and see an indicative budget, timeline, and feature breakdown in INR or USD — from Aurangabad, India.",
+    "Estimate website, e-commerce, web app or mobile app costs in INR or USD — indicative budget and timeline from a Chhatrapati Sambhajinagar (Aurangabad) developer.",
   path: "/estimate",
 });
 
@@ -37,9 +37,9 @@ export default function EstimatePage() {
     <>
       <JsonLd
         data={webPageJsonLd({
-          name: "Website Cost Estimator (INR & USD)",
+          name: "Website Cost Estimator in Chhatrapati Sambhajinagar (Aurangabad)",
           description:
-            "Configure your website, ecommerce, web app, or mobile app and see an indicative budget, timeline, and feature breakdown in INR or USD.",
+            "Configure your website, e-commerce store, web app or mobile app and see an indicative budget, timeline and feature breakdown in INR or USD.",
           path: "/estimate",
         })}
       />

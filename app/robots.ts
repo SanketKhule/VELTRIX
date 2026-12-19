@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { siteConfig } from "@/lib/site";
+import { absoluteUrl, siteConfig } from "@/lib/site";
 import { aiSearchUserAgents, privatePathPatterns } from "@/lib/seo-config";
 
 /**
@@ -31,7 +31,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow,
       })),
     ],
-    sitemap: `${siteConfig.url}/sitemap.xml`,
+    sitemap: absoluteUrl("/sitemap.xml"),
     host: new URL(siteConfig.url).host,
   };
 }

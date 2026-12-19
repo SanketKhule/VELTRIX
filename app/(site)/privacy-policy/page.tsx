@@ -1,7 +1,8 @@
 import { PageHero } from "@/components/site/page-hero";
 import { LegalContent, type LegalSection } from "@/components/legal/legal-content";
+import { JsonLd } from "@/components/site/json-ld";
 import { siteConfig } from "@/lib/site";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, webPageJsonLd } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Privacy Policy",
@@ -225,6 +226,14 @@ export default function PrivacyPolicyPage() {
 
   return (
     <>
+      <JsonLd
+        data={webPageJsonLd({
+          name: "Privacy Policy",
+          description:
+            "How Veltrix Technologies collects, uses, stores, and protects the information you share through this website.",
+          path: "/privacy-policy",
+        })}
+      />
       <PageHero
         index="L/01"
         kicker="Legal"

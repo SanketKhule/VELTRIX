@@ -1,7 +1,8 @@
 import { PageHero } from "@/components/site/page-hero";
 import { LegalContent, type LegalSection } from "@/components/legal/legal-content";
+import { JsonLd } from "@/components/site/json-ld";
 import { siteConfig } from "@/lib/site";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, webPageJsonLd } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Terms of Service",
@@ -212,6 +213,14 @@ export default function TermsPage() {
 
   return (
     <>
+      <JsonLd
+        data={webPageJsonLd({
+          name: "Terms of Service",
+          description:
+            "Terms covering use of this website, the indicative project estimator, quotations, engagements, intellectual property, and liability.",
+          path: "/terms",
+        })}
+      />
       <PageHero
         index="L/02"
         kicker="Legal"

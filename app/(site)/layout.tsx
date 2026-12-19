@@ -6,9 +6,18 @@ import { CustomCursor } from "@/components/site/custom-cursor";
 import { WhatsAppFab } from "@/components/site/whatsapp-fab";
 import { VisitorLoginPrompt } from "@/components/site/visitor-login-prompt";
 import { FeedbackSection } from "@/components/feedback/feedback-section";
+import { getPublicSettings } from "@/lib/content/loaders";
 import { siteEntityGraph } from "@/lib/seo";
 
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const settings = await getPublicSettings();
+  const sameAs = [
+    settings.socials.github,
+    settings.socials.linkedin,
+    settings.socials.x,
+    settings.socials.instagram,
+  ].filter((value): value is string => Boolean(value));
+
   return (
     <>
       <ScrollProgress />
@@ -26,7 +35,12 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(siteEntityGraph()).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(
+            siteEntityGraph({
+              email: settings.contactEmail,
+              sameAs,
+            }),
+          ).replace(/</g, "\\u003c"),
         }}
       />
     </>

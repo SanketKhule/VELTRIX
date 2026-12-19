@@ -6,15 +6,10 @@ import { prisma } from "@/lib/db";
 import { FeedbackForm } from "@/components/feedback/feedback-form";
 import { PageHero } from "@/components/site/page-hero";
 import { verifyFeedbackRequestToken } from "@/lib/feedback-requests";
-import { pageMetadata } from "@/lib/seo";
-
 export const metadata: Metadata = {
-  ...pageMetadata({
-    title: "Share Your Feedback",
-    description: "Share your experience working with VELTRIX Technologies.",
-    path: "/feedback/request",
-  }),
-  robots: { index: false, follow: false },
+  title: { absolute: "Share Your Feedback | VELTRIX" },
+  description: "Share your experience working with VELTRIX Technologies.",
+  robots: { index: false, follow: false, nocache: true },
 };
 
 export const instant = false;

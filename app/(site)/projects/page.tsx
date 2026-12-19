@@ -9,9 +9,9 @@ import { JsonLd } from "@/components/site/json-ld";
 import { pageMetadata, webPageJsonLd } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Selected Work & Concept Projects",
+  title: "Website & App Concept Projects in Aurangabad",
   description:
-    "Concept work by Veltrix Technologies in Aurangabad, India: e-commerce, SaaS dashboards, mobile apps, editorial websites and redesigns — clearly labelled as self-initiated projects.",
+    "Concept websites, e-commerce stores, SaaS dashboards, mobile apps and redesigns by Veltrix Technologies in Chhatrapati Sambhajinagar (Aurangabad), India.",
   path: "/projects",
 });
 
@@ -22,10 +22,11 @@ export default async function ProjectsPage() {
     <>
       <JsonLd
         data={webPageJsonLd({
-          name: "Selected Work & Concept Projects",
+          name: "Website & App Concept Projects in Chhatrapati Sambhajinagar (Aurangabad)",
           description:
-            "Self-initiated concept projects by Veltrix Technologies: e-commerce, SaaS dashboards, mobile apps, editorial websites and redesigns.",
+            "Self-initiated concept projects by Veltrix Technologies: websites, e-commerce, SaaS dashboards, mobile apps and redesigns.",
           path: "/projects",
+          type: "CollectionPage",
         })}
       />
       <PageHero

@@ -3,6 +3,10 @@ import {
   buildContentSecurityPolicy,
   buildSecurityHeaders,
 } from "./lib/security/headers";
+import { PRODUCTION_SITE_URL } from "./lib/site";
+
+const productionHost = new URL(PRODUCTION_SITE_URL).host;
+const wwwHost = `www.${productionHost}`;
 
 const nodeEnvAtLoad = process.env.NODE_ENV;
 const isProduction = nodeEnvAtLoad === "production";
@@ -32,6 +36,18 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async redirects() {
+    // Canonicalise the www host to the apex domain so both variants never
+    // compete as duplicate URLs in search results.
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: wwwHost }],
+        destination: `${PRODUCTION_SITE_URL}/:path*`,
+        permanent: true,
+      },
+    ];
   },
   async headers() {
     const common = Object.entries(securityHeaders).map(([key, value]) => ({
@@ -70,6 +86,20 @@ const nextConfig: NextConfig = {
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
       },
+      {
+        source: "/feedback/:path*",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
+      {
+        source: "/email-preferences/:path*",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
       ...[
         "/icon-192.png",
         "/icon-512.png",
@@ -79,6 +109,7 @@ const nextConfig: NextConfig = {
         "/favicon.ico",
         "/apple-icon.png",
         "/portrait.jpg",
+        "/opengraph-image",
       ].map((source) => ({
         source,
         headers: [

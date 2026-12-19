@@ -19,7 +19,7 @@ import { faqJsonLd, pageMetadata, webPageJsonLd } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Website Developer in Chhatrapati Sambhajinagar (Aurangabad) | VELTRIX",
   description:
-    "Website development, shop and café websites, ecommerce, custom software and mobile apps in Chhatrapati Sambhajinagar (Aurangabad) — serving clients across India and worldwide.",
+    "Web design and development, shop and café websites, e-commerce, custom software and mobile apps in Chhatrapati Sambhajinagar (Aurangabad) — serving clients across India and worldwide.",
   path: "/",
   absoluteTitle: true,
 });
@@ -36,9 +36,9 @@ export default async function HomePage() {
     <>
       <JsonLd
         data={webPageJsonLd({
-          name: "VELTRIX | Engineering the Extraordinary.",
+          name: "Website Developer in Chhatrapati Sambhajinagar (Aurangabad)",
           description:
-            "Veltrix Technologies engineers high-performance websites, digital products, applications, and intelligent systems for ambitious companies worldwide.",
+            "Veltrix Technologies designs and develops websites, e-commerce stores, shop and café websites, custom software, and mobile apps in Chhatrapati Sambhajinagar (Aurangabad), India, for clients worldwide.",
           path: "/",
         })}
       />

@@ -19,9 +19,9 @@ import { pageMetadata, webPageJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/site/json-ld";
 
 export const metadata = pageMetadata({
-  title: "About Veltrix Technologies",
+  title: "About Our Web Development Company in Aurangabad",
   description:
-    "Meet Veltrix Technologies, the Aurangabad, India-based technology company founded by Sanket Khule to engineer exceptional digital products for ambitious organizations worldwide.",
+    "Meet Veltrix Technologies, a web design and software development company in Chhatrapati Sambhajinagar (Aurangabad), India, founded by Sanket Khule.",
   path: "/about",
 });
 
@@ -56,10 +56,11 @@ export default async function AboutPage() {
     <>
       <JsonLd
         data={webPageJsonLd({
-          name: "About Veltrix Technologies",
+          name: "About Veltrix Technologies — Web Development Company in Chhatrapati Sambhajinagar (Aurangabad)",
           description:
-            "Veltrix Technologies is an independent technology company founded by Sanket Khule, designing and engineering websites, applications, and digital products worldwide.",
+            "Veltrix Technologies is an independent web design and software development company in Chhatrapati Sambhajinagar (Aurangabad), India, founded by Sanket Khule.",
           path: "/about",
+          type: "AboutPage",
         })}
       />
       <PageHero

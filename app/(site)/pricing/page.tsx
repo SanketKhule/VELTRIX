@@ -16,9 +16,9 @@ import {
 import { faqJsonLd, pageMetadata, webPageJsonLd } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Website Development Pricing in India",
+  title: "Website Design & Development Pricing in Aurangabad",
   description:
-    "Transparent starting prices for websites, ecommerce, apps and full stack products in India. Compare packages, add-ons, and what is excluded.",
+    "Transparent starting prices for website design, e-commerce, apps and full stack development in Chhatrapati Sambhajinagar (Aurangabad), India. Compare packages, add-ons and exclusions.",
   path: "/pricing",
 });
 
@@ -39,9 +39,9 @@ export default async function PricingPage() {
       <JsonLd data={faqJsonLd(pricingFaqs)} />
       <JsonLd
         data={webPageJsonLd({
-          name: "Website Development Pricing",
+          name: "Website Design & Development Pricing in Chhatrapati Sambhajinagar (Aurangabad)",
           description:
-            "Transparent starting prices for websites, ecommerce, apps and full stack products, with packages, add-ons, and exclusions.",
+            "Transparent starting prices for website design, e-commerce, apps and full stack development, with packages, add-ons and exclusions.",
           path: "/pricing",
         })}
       />

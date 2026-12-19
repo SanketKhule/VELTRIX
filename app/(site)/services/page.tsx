@@ -17,9 +17,9 @@ import {
 } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Website & App Development Services in Aurangabad",
+  title: "Web Design & Development Services in Aurangabad",
   description:
-    "Business websites, ecommerce, mobile apps, full stack products, APIs, databases, performance and maintenance — built in Aurangabad, India for clients worldwide.",
+    "Web design, shop and café websites, e-commerce, mobile apps, custom software and full stack development in Chhatrapati Sambhajinagar (Aurangabad), India.",
   path: "/services",
 });
 
@@ -49,10 +49,11 @@ export default async function ServicesPage() {
       <JsonLd data={faqJsonLd(homeFaqSubset.slice(0, 4))} />
       <JsonLd
         data={webPageJsonLd({
-          name: "Website & App Development Services",
+          name: "Web Design & Development Services in Chhatrapati Sambhajinagar (Aurangabad)",
           description:
-            "Business websites, ecommerce, mobile apps, full stack products, APIs, databases, performance and maintenance services from Veltrix Technologies.",
+            "Business websites, shop and café websites, e-commerce, mobile apps, custom software, full stack development, APIs, databases, performance and maintenance services from Veltrix Technologies.",
           path: "/services",
+          type: "CollectionPage",
         })}
       />
       <JsonLd data={offerCatalogJsonLd(services)} />

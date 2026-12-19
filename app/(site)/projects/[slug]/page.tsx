@@ -19,7 +19,7 @@ import { JsonLd } from "@/components/site/json-ld";
 import { Reveal } from "@/components/motion/reveal";
 import { getProjectBySlug, getProjects } from "@/lib/content/loaders";
 import { projectsContent, projectCategoryLabel } from "@/lib/content/projects";
-import { siteConfig } from "@/lib/site";
+import { absoluteUrl } from "@/lib/site";
 import { breadcrumbJsonLd, pageMetadata, webPageJsonLd } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -53,21 +53,19 @@ export default async function ProjectDetailPage({ params }: Props) {
   const nextProject =
     allProjects[(index + 1 + allProjects.length) % allProjects.length];
 
+  const projectUrl = absoluteUrl(`/projects/${project.slug}`);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
+    "@id": `${projectUrl}#creativework`,
     name: project.title,
     description: project.summary,
-    url: `${siteConfig.url}/projects/${project.slug}`,
-    creator: {
-      "@type": "Organization",
-      "@id": `${siteConfig.url}/#organization`,
-      name: siteConfig.companyName,
-      url: siteConfig.url,
-    },
+    url: projectUrl,
+    creator: { "@id": `${absoluteUrl("/")}#organization` },
     dateCreated: String(project.year),
     genre: projectCategoryLabel(project.category),
-    isPartOf: `${siteConfig.url}/projects`,
+    isPartOf: absoluteUrl("/projects"),
+    mainEntityOfPage: { "@id": `${projectUrl}#webpage` },
   };
 
   return (

@@ -80,10 +80,11 @@ export default async function ContactPage() {
       <JsonLd data={faqJsonLd(directFaqs)} />
       <JsonLd
         data={webPageJsonLd({
-          name: "Contact Veltrix Technologies",
+          name: "Contact Veltrix Technologies in Chhatrapati Sambhajinagar (Aurangabad)",
           description:
             "Start a project with Veltrix Technologies in Chhatrapati Sambhajinagar (Aurangabad) for websites, software and mobile applications.",
           path: "/contact",
+          type: "ContactPage",
         })}
       />
       <PageHero

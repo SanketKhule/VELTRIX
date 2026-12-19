@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { siteConfig, socialLinks } from "@/lib/site";
+import { absoluteUrl, siteConfig, socialLinks } from "@/lib/site";
 import { areaServedList, postalAddress, verificationMeta } from "@/lib/seo-config";
 
+const ogImagePath = "/opengraph-image";
+
 export const ogImage = {
-  url: "/opengraph-image",
+  url: absoluteUrl(ogImagePath),
   width: 1200,
   height: 630,
   alt: `${siteConfig.brand} | ${siteConfig.tagline}`,
@@ -11,9 +13,16 @@ export const ogImage = {
 
 const absoluteOgImage = {
   "@type": "ImageObject",
-  url: `${siteConfig.url}/opengraph-image`,
+  url: ogImage.url,
   width: 1200,
   height: 630,
+} as const;
+
+const organizationLogo = {
+  "@type": "ImageObject",
+  url: absoluteUrl("/icon-512.png"),
+  width: 512,
+  height: 512,
 } as const;
 
 type PageMetadataInput = {
@@ -33,13 +42,13 @@ export function pageMetadata({
 }: PageMetadataInput): Metadata {
   const fullTitle =
     absoluteTitle || path === "/" ? title : `${title} | ${siteConfig.brand}`;
-  const url = path === "/" ? siteConfig.url : `${siteConfig.url}${path}`;
+  const url = absoluteUrl(path);
   const verification = verificationMeta();
 
   return {
     title: { absolute: fullTitle },
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: url },
     openGraph: {
       type,
       locale: "en_IN",
@@ -59,7 +68,7 @@ export function pageMetadata({
   };
 }
 
-export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
+export function breadcrumbJsonLd(items: { name: string; path: `/${string}` }[]) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -67,8 +76,7 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      item:
-        item.path === "/" ? siteConfig.url : `${siteConfig.url}${item.path}`,
+      item: absoluteUrl(item.path),
     })),
   };
 }
@@ -88,6 +96,13 @@ export function faqJsonLd(items: { question: string; answer: string }[]) {
   };
 }
 
+type WebPageType =
+  | "WebPage"
+  | "AboutPage"
+  | "ContactPage"
+  | "CollectionPage"
+  | "FAQPage";
+
 /**
  * Machine-readable `WebPage` node for a public route. Links the page to the
  * site and organisation entities through stable `@id` references so crawlers
@@ -97,22 +112,24 @@ export function webPageJsonLd({
   name,
   description,
   path,
+  type = "WebPage",
 }: {
   name: string;
   description: string;
   path: `/${string}`;
+  type?: WebPageType;
 }) {
-  const url = path === "/" ? siteConfig.url : `${siteConfig.url}${path}`;
+  const url = absoluteUrl(path);
   return {
     "@context": "https://schema.org",
-    "@type": "WebPage",
+    "@type": type,
     "@id": `${url}#webpage`,
     url,
     name,
     description,
     inLanguage: "en-IN",
-    isPartOf: { "@id": `${siteConfig.url}/#website` },
-    about: { "@id": `${siteConfig.url}/#organization` },
+    isPartOf: { "@id": `${absoluteUrl("/")}#website` },
+    about: { "@id": `${absoluteUrl("/")}#organization` },
     primaryImageOfPage: absoluteOgImage,
   };
 }
@@ -129,37 +146,61 @@ type CatalogService = {
  * reviews are invented here (service pages carry their own pricing data).
  */
 export function offerCatalogJsonLd(services: CatalogService[]) {
+  const servicesUrl = absoluteUrl("/services");
   return {
     "@context": "https://schema.org",
     "@type": "OfferCatalog",
-    "@id": `${siteConfig.url}/services#catalog`,
+    "@id": `${servicesUrl}#catalog`,
     name: `${siteConfig.companyName} services`,
-    url: `${siteConfig.url}/services`,
-    itemListElement: services.map((service, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      item: {
-        "@type": "Service",
-        "@id": `${siteConfig.url}/services/${service.slug}#service`,
-        name: service.title,
-        description: service.tagline,
-        url: `${siteConfig.url}/services/${service.slug}`,
-        serviceType: service.title,
-        provider: { "@id": `${siteConfig.url}/#organization` },
-        areaServed: areaServedList(),
-      },
-    })),
+    url: servicesUrl,
+    itemListElement: services.map((service, index) => {
+      const serviceUrl = absoluteUrl(`/services/${service.slug}`);
+      return {
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "Service",
+          "@id": `${serviceUrl}#service`,
+          name: service.title,
+          description: service.tagline,
+          url: serviceUrl,
+          serviceType: service.title,
+          provider: { "@id": `${absoluteUrl("/")}#organization` },
+          areaServed: areaServedList(),
+        },
+      };
+    }),
   };
+}
+
+type EntityGraphOptions = {
+  email?: string | null;
+  phone?: string | null;
+  sameAs?: string[];
+};
+
+function uniqueStrings(values: (string | null | undefined)[]): string[] {
+  return Array.from(
+    new Set(values.filter((value): value is string => Boolean(value))),
+  );
 }
 
 /**
  * Root entity graph rendered once on the public layout:
- * `WebSite` → `Person` (founder) → `Organization`, all cross-linked by `@id`.
- * Uses only genuine brand, founder, contact, and social information.
+ * `WebSite` → `Person` (founder) → `Organization` (ProfessionalService), all
+ * cross-linked by `@id`. Uses only genuine brand, founder, contact, and social
+ * information; no street address, ratings, or reviews are invented.
  */
-export function siteEntityGraph() {
-  const sameAs = socialLinks.map((link) => link.href);
-  const image = `${siteConfig.url}/opengraph-image`;
+export function siteEntityGraph(options: EntityGraphOptions = {}) {
+  const home = absoluteUrl("/");
+  const servicesUrl = absoluteUrl("/services");
+  const aboutUrl = absoluteUrl("/about");
+  const sameAs = uniqueStrings([
+    ...socialLinks.map((link) => link.href),
+    ...(options.sameAs ?? []),
+  ]);
+  const email = options.email ?? siteConfig.email;
+  const phone = options.phone ?? siteConfig.phone;
   const address = postalAddress();
   const areaServed = areaServedList();
 
@@ -168,50 +209,67 @@ export function siteEntityGraph() {
     "@graph": [
       {
         "@type": "WebSite",
-        "@id": `${siteConfig.url}/#website`,
-        url: siteConfig.url,
+        "@id": `${home}#website`,
+        url: home,
         name: siteConfig.brand,
+        alternateName: siteConfig.companyName,
         description: siteConfig.description,
         inLanguage: "en-IN",
-        publisher: { "@id": `${siteConfig.url}/#organization` },
+        publisher: { "@id": `${home}#organization` },
       },
       {
         "@type": "Person",
-        "@id": `${siteConfig.url}/#person`,
+        "@id": `${home}#person`,
         name: siteConfig.founder,
-        url: siteConfig.url,
-        image,
+        url: aboutUrl,
         jobTitle: `Founder, ${siteConfig.companyName}`,
-        worksFor: { "@id": `${siteConfig.url}/#organization` },
+        worksFor: { "@id": `${home}#organization` },
         address,
         ...(sameAs.length > 0 ? { sameAs } : {}),
         knowsAbout: [
           "Full stack web development",
+          "Web design",
           "Next.js",
           "React",
           "TypeScript",
           "Mobile application development",
           "E-commerce development",
+          "Custom software development",
           "UI/UX design",
           "PostgreSQL",
         ],
       },
       {
-        "@type": "Organization",
-        "@id": `${siteConfig.url}/#organization`,
+        "@type": ["Organization", "ProfessionalService"],
+        "@id": `${home}#organization`,
         name: siteConfig.companyName,
         alternateName: siteConfig.brand,
-        url: siteConfig.url,
-        image,
-        logo: image,
+        url: home,
+        image: organizationLogo,
+        logo: organizationLogo,
         slogan: siteConfig.tagline,
-        founder: { "@id": `${siteConfig.url}/#person` },
+        founder: { "@id": `${home}#person` },
         description: siteConfig.description,
         address,
         areaServed,
         priceRange: "₹₹",
-        ...(siteConfig.email ? { email: siteConfig.email } : {}),
-        ...(siteConfig.phone ? { telephone: siteConfig.phone } : {}),
+        hasOfferCatalog: { "@id": `${servicesUrl}#catalog` },
+        ...(email ? { email } : {}),
+        ...(phone ? { telephone: phone } : {}),
+        ...(email || phone
+          ? {
+              contactPoint: [
+                {
+                  "@type": "ContactPoint",
+                  contactType: "customer service",
+                  ...(email ? { email } : {}),
+                  ...(phone ? { telephone: phone } : {}),
+                  areaServed,
+                  availableLanguage: ["English"],
+                },
+              ],
+            }
+          : {}),
         ...(sameAs.length > 0 ? { sameAs } : {}),
       },
     ],

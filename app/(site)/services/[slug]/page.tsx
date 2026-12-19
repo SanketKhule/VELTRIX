@@ -11,11 +11,34 @@ import { ServiceIcon } from "@/components/site/service-icon";
 import { Reveal } from "@/components/motion/reveal";
 import { getServiceBySlug, getServices } from "@/lib/content/loaders";
 import { servicesContent } from "@/lib/content/services";
-import { siteConfig } from "@/lib/site";
+import { absoluteUrl } from "@/lib/site";
 import { breadcrumbJsonLd, pageMetadata, webPageJsonLd } from "@/lib/seo";
-import { areaServedList } from "@/lib/seo-config";
+import { areaServedList, serviceArea } from "@/lib/seo-config";
 
 type Props = { params: Promise<{ slug: string }> };
+
+const serviceMetaDescriptions: Record<string, string> = {
+  "business-website-development":
+    "Business, shop and café website development in Chhatrapati Sambhajinagar (Aurangabad) — fast, SEO-ready websites built to turn visitors into enquiries.",
+  "ecommerce-development":
+    "E-commerce website development in Chhatrapati Sambhajinagar (Aurangabad) — storefronts, product catalogues, cart, checkout and payment integration for Indian and international customers.",
+  "mobile-application-development":
+    "Mobile application development in Chhatrapati Sambhajinagar (Aurangabad) — cross-platform iOS and Android apps built with React Native and Expo for startups and businesses.",
+  "custom-full-stack-development":
+    "Custom software and full stack development in Chhatrapati Sambhajinagar (Aurangabad) — web applications, internal tools, APIs and databases engineered around your business.",
+  "landing-page-development":
+    "Landing page development in Chhatrapati Sambhajinagar (Aurangabad) — high-converting campaign and lead-generation pages built for speed and measurement.",
+  "ui-ux-website-redesign":
+    "UI/UX and website redesign in Chhatrapati Sambhajinagar (Aurangabad) — clearer navigation, stronger visual hierarchy and better conversion for existing websites.",
+  "backend-rest-api-development":
+    "Backend and REST API development in Chhatrapati Sambhajinagar (Aurangabad) — secure, documented Node.js services, authentication, validation and integrations.",
+  "database-integration":
+    "Database design and integration in Chhatrapati Sambhajinagar (Aurangabad) — PostgreSQL and Prisma schema modelling, migrations, data imports and typed queries.",
+  "website-performance-optimization":
+    "Website performance optimization in Chhatrapati Sambhajinagar (Aurangabad) — Core Web Vitals audits and fixes for faster loading on mobile and desktop.",
+  "website-maintenance-support":
+    "Website maintenance and support in Chhatrapati Sambhajinagar (Aurangabad) — updates, security patches, monitoring, backups and ongoing improvements.",
+};
 
 export function generateStaticParams() {
   return servicesContent.map((service) => ({ slug: service.slug }));
@@ -26,8 +49,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const service = await getServiceBySlug(slug);
   if (!service) return {};
   return pageMetadata({
-    title: service.title,
-    description: `${service.tagline} Website and software development in Chhatrapati Sambhajinagar (Aurangabad), India.`,
+    title: `${service.title} in ${serviceArea.shortLabel}`,
+    description:
+      serviceMetaDescriptions[service.slug] ??
+      `${service.tagline} Website and software development in ${serviceArea.label}, India.`,
     path: `/services/${service.slug}`,
   });
 }
@@ -45,18 +70,21 @@ export default async function ServiceDetailPage({ params }: Props) {
     .filter((item) => item.slug !== service.slug)
     .slice(0, 3);
 
+  const pageUrl = absoluteUrl(`/services/${service.slug}`);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Service",
-    "@id": `${siteConfig.url}/services/${service.slug}#service`,
+    "@id": `${pageUrl}#service`,
     name: service.title,
     description: service.description,
     serviceType: service.title,
-    url: `${siteConfig.url}/services/${service.slug}`,
-    provider: { "@id": `${siteConfig.url}/#organization` },
+    url: pageUrl,
+    provider: { "@id": `${absoluteUrl("/")}#organization` },
     areaServed: areaServedList(),
+    mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
     offers: {
       "@type": "Offer",
+      url: pageUrl,
       priceCurrency: "INR",
       price: service.startingPrice,
       description: service.priceNote ?? "Starting price",
